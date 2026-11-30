@@ -1,0 +1,240 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1a242d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Plogguide gång- och cykelvägar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: one reading column, short sections, two top-view sketches. Same tokens as the map. */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --ink:#14202b; --muted:#5b6b79; --line:#d5dce3;
+  --accent:#0b63ce; --warn:#b3261e; --ok:#17804a; --surface:#dfe5ea;
+  --display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#10171d; --panel:#1a242d; --ink:#e9eff4; --muted:#93a3b1; --line:#2c3a46;
+  --accent:#4da3ff; --warn:#ff7b6b; --ok:#3fce86; --surface:#26333e; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#10171d; --panel:#1a242d; --ink:#e9eff4; --muted:#93a3b1; --line:#2c3a46;
+  --accent:#4da3ff; --warn:#ff7b6b; --ok:#3fce86; --surface:#26333e; color-scheme:dark }
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+main{max-width:42rem;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--display);font-size:2rem;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:1.35rem;line-height:1.2;margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 10px} p:last-child{margin-bottom:0}
+.lead{font-size:1.1rem}
+.kicker{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:6px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.rule b{font-family:var(--display);font-size:1.15rem}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+figure svg{display:block;max-width:100%;height:auto;margin:0 auto}
+figcaption{font-size:.9rem;color:var(--muted);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-family:var(--display);font-size:.95rem}
+.tw{overflow-x:auto}
+.no{color:var(--warn);font-weight:600} .yes{color:var(--ok);font-weight:600}
+.note{font-size:.9rem;color:var(--muted)}
+/* sketch classes */
+.s-ln{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.s-bl{stroke:currentColor;fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.s-m{fill:var(--surface);stroke:currentColor;stroke-width:1.5}
+.s-path{fill:var(--surface)}
+.s-sn{stroke:var(--accent);fill:none;stroke-width:2.5;stroke-linecap:round}
+.s-snf{fill:var(--accent)}
+.s-cf{fill:currentColor}
+.s-t{fill:currentColor;font-family:var(--body);font-size:13px}
+.s-th{fill:currentColor;font-family:var(--display);font-size:15px;font-weight:700}
+.s-ts{fill:var(--accent);font-family:var(--body);font-size:12px;font-weight:600}
+.s-dash{stroke:var(--accent);stroke-width:3;stroke-dasharray:2 6;stroke-linecap:round;fill:none}
+.s-wall{fill:currentColor;opacity:.35}
+</style>
+<main>
+  <header>
+    <div class="kicker">Weidemann 1770 · vikplog och sandspridare</div>
+    <h1>Så tänker du när du plogar gång- och cykelvägar</h1>
+  </header>
+
+  <p class="lead">Snön ska flyttas en gång och hamna där den får ligga tills den smälter. Allt annat i den här guiden är följder av det: innan du sänker plogen bestämmer du var snön ska ta vägen, och sedan ställer du plogen så att den hamnar där.</p>
+
+  <section class="rule">
+    <b>Tre frågor innan du sänker plogen</b>
+    <ul>
+      <li>Var är upplaget? Gräsyta, skiljeremsa eller en anvisad snöhög.</li>
+      <li>Vad får inte täckas? Entréer, trappor, brunnar, övergångsställen, cykelställ, miljöhus, handikapplatser, brevlådor.</li>
+      <li>Vilket håll kör du första draget, så att andra draget för snön vidare mot upplaget och inte tillbaka?</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Plogens tre lägen</h2>
+    <figure>
+      <svg viewBox="0 0 660 232" role="img" aria-label="Tre plogläge sedda uppifrån: snedställd plog lägger snön åt en sida, V-läge delar snön åt båda sidor, skopläge samlar snön framför plogen.">
+        <defs>
+          <marker id="g-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="s-snf"/></marker>
+          <marker id="g-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="s-cf"/></marker>
+        </defs>
+        <!-- panel 1: angled -->
+        <text class="s-th" x="110" y="22" text-anchor="middle">Snedställd</text>
+        <path class="s-bl" d="M78 96 L142 122"/>
+        <rect class="s-m" x="94" y="134" width="32" height="46" rx="4"/>
+        <path class="s-ln" d="M110 134 L110 116"/>
+        <path class="s-sn" d="M150 118 L196 118" marker-end="url(#g-as)"/>
+        <path class="s-ln" d="M40 180 L40 140" marker-end="url(#g-ac)"/>
+        <text class="s-t" x="40" y="198" text-anchor="middle">kör</text>
+        <text class="s-ts" x="174" y="106" text-anchor="middle">snö</text>
+        <text class="s-t" x="110" y="222" text-anchor="middle">all snö åt en sida</text>
+        <!-- panel 2: V -->
+        <text class="s-th" x="330" y="22" text-anchor="middle">V-läge, spets fram</text>
+        <path class="s-bl" d="M298 122 L330 94 L362 122"/>
+        <rect class="s-m" x="314" y="134" width="32" height="46" rx="4"/>
+        <path class="s-ln" d="M330 134 L330 100"/>
+        <path class="s-sn" d="M290 112 L250 112" marker-end="url(#g-as)"/>
+        <path class="s-sn" d="M370 112 L410 112" marker-end="url(#g-as)"/>
+        <text class="s-t" x="330" y="222" text-anchor="middle">delar snön åt båda sidor</text>
+        <!-- panel 3: scoop -->
+        <text class="s-th" x="550" y="22" text-anchor="middle">Skopläge, vingar fram</text>
+        <path class="s-bl" d="M516 94 L550 120 L584 94"/>
+        <rect class="s-m" x="534" y="134" width="32" height="46" rx="4"/>
+        <path class="s-ln" d="M550 134 L550 122"/>
+        <circle class="s-snf" cx="540" cy="96" r="6"/><circle class="s-snf" cx="553" cy="90" r="7"/><circle class="s-snf" cx="563" cy="99" r="6"/><circle class="s-snf" cx="550" cy="104" r="6"/>
+        <text class="s-ts" x="550" y="72" text-anchor="middle">snön följer med</text>
+        <text class="s-t" x="550" y="222" text-anchor="middle">samlar och bär snön</text>
+      </svg>
+      <figcaption>Plogen sedd uppifrån, maskinen kör uppåt i bilden. Blått visar vart snön tar vägen.</figcaption>
+    </figure>
+    <div class="tw" style="margin-top:12px"><table>
+      <tr><th>Läge</th><th>Använd det när</th></tr>
+      <tr><td>Snedställd</td><td>Grundläget på gång- och cykelvägar. Du bestämmer exakt vilken sida snön hamnar på.</td></tr>
+      <tr><td>V-läge</td><td>Första genombrottet i djup snö eller drivor, och på smala gångar där snön får ligga på båda sidor.</td></tr>
+      <tr><td>Skopläge</td><td>Korsningar, övergångsställen, entréer och sista biten in mot upplaget. Överallt där du inte får lämna en sträng efter dig.</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Åt vilket håll ska snön?</h2>
+    <ul>
+      <li><span class="yes">Från huset och utåt.</span> Aldrig mot fasad, entré, källartrappa eller garageport.</li>
+      <li><span class="yes">Mot gräs eller skiljeremsa.</span> Längs en gata läggs snön på remsan mellan cykelbanan och körbanan, eller på bortre sidan om där finns yta.</li>
+      <li><span class="no">Aldrig ut i körbanan</span> och aldrig över på nästa gångbana.</li>
+      <li><span class="yes">Mot den låga sidan.</span> Ligger snön på den höga sidan rinner smältvattnet över banan på dagen och fryser på natten.</li>
+      <li><span class="no">Inga höga vallar i hörn och utfarter.</span> Bilar och cyklister måste se varandra. Dra snön förbi hörnet innan du släpper den.</li>
+      <li><span class="no">Inte på brunnar.</span> När det töar ska vattnet ha någonstans att ta vägen.</li>
+      <li><span class="no">Inte mot häckar, staket och lekutrustning.</span> Packad snö knäcker dem, och du ser inte vad som ligger bakom.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Två drag: först ena sidan, sedan den andra</h2>
+    <figure>
+      <svg viewBox="0 0 660 318" role="img" aria-label="Två sätt att ta en gångväg i två drag. Till vänster: snön får ligga på båda sidor, plogen står åt höger i båda dragen. Till höger: fasad på ena sidan, första draget närmast fasaden och andra draget med plogen åt vänster för all snö vidare ut.">
+        <defs>
+          <marker id="h-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="s-snf"/></marker>
+          <marker id="h-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="s-cf"/></marker>
+        </defs>
+        <!-- A -->
+        <text class="s-th" x="165" y="22" text-anchor="middle">Snö får ligga på båda sidor</text>
+        <rect class="s-path" x="120" y="44" width="90" height="210"/>
+        <path class="s-ln" d="M187 244 L187 62" marker-end="url(#h-ac)"/>
+        <path class="s-ln" d="M143 54 L143 236" marker-end="url(#h-ac)"/>
+        <text class="s-th" x="187" y="270" text-anchor="middle">1</text>
+        <text class="s-th" x="143" y="270" text-anchor="middle">2</text>
+        <path class="s-sn" d="M214 90 L244 90" marker-end="url(#h-as)"/><path class="s-sn" d="M214 150 L244 150" marker-end="url(#h-as)"/><path class="s-sn" d="M214 210 L244 210" marker-end="url(#h-as)"/>
+        <path class="s-sn" d="M116 90 L86 90" marker-end="url(#h-as)"/><path class="s-sn" d="M116 150 L86 150" marker-end="url(#h-as)"/><path class="s-sn" d="M116 210 L86 210" marker-end="url(#h-as)"/>
+        <text class="s-t" x="165" y="296" text-anchor="middle">Plogen åt höger i båda dragen</text>
+        <!-- B -->
+        <text class="s-th" x="495" y="22" text-anchor="middle">Fasad på ena sidan</text>
+        <rect class="s-wall" x="396" y="44" width="50" height="210"/>
+        <text class="s-t" x="421" y="270" text-anchor="middle">fasad</text>
+        <rect class="s-path" x="450" y="44" width="90" height="210"/>
+        <path class="s-ln" d="M473 244 L473 62" marker-end="url(#h-ac)"/>
+        <path class="s-ln" d="M519 54 L519 236" marker-end="url(#h-ac)"/>
+        <text class="s-th" x="473" y="270" text-anchor="middle">1</text>
+        <text class="s-th" x="519" y="270" text-anchor="middle">2</text>
+        <path class="s-dash" d="M496 60 L496 240"/>
+        <path class="s-sn" d="M478 120 L491 120" marker-end="url(#h-as)"/><path class="s-sn" d="M478 190 L491 190" marker-end="url(#h-as)"/>
+        <path class="s-sn" d="M544 90 L574 90" marker-end="url(#h-as)"/><path class="s-sn" d="M544 150 L574 150" marker-end="url(#h-as)"/><path class="s-sn" d="M544 210 L574 210" marker-end="url(#h-as)"/>
+        <text class="s-ts" x="600" y="154" text-anchor="middle">all snö</text>
+        <text class="s-t" x="495" y="296" text-anchor="middle">1: plogen åt höger · 2: plogen åt vänster</text>
+      </svg>
+      <figcaption>Gångvägen sedd uppifrån. Till höger lämnar första draget en sträng i mitten (prickad) som andra draget tar med sig ut.</figcaption>
+    </figure>
+    <ul style="margin-top:12px">
+      <li><b>Snön får ligga på båda sidor:</b> låt plogen stå åt höger hela tiden. På vägen tillbaka är din högra sida den andra kanten, så snön fördelas av sig själv.</li>
+      <li><b>Snön får bara ligga på en sida:</b> börja närmast huset och arbeta dig utåt. Vänd plogen till andra draget, annars skickar du tillbaka strängen mot fasaden.</li>
+      <li><b>Överlappa</b> ett par decimeter mellan dragen så att ingen kam blir kvar i mitten.</li>
+      <li><b>Rejält snöfall:</b> ta ett genombrott i V-läge först, och sedan de två dragen snedställt.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Korsningar, övergångsställen och entréer</h2>
+    <ul>
+      <li>Före en korsande väg eller gång: lyft plogen eller gå över till skopläge och bär snön över. Släpp den först när du är förbi.</li>
+      <li>Strängen du lämnar tvärs över en anslutande gång är det som folk klagar på. Åk tillbaka och ta bort den innan du lämnar området.</li>
+      <li>Vid entréer: skopläge och låg fart. Lägg snön åt sidan där dörren inte slår upp och där ingen ramp går.</li>
+      <li>Vid övergångsställen och busshållplatser ska det vara fritt hela vägen ut till körbanan, inte en vall att kliva över.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Återvändsgränder, portar och fickor</h2>
+    <p>Kör inte in och tryck snön mot porten. Kör fram med plogen lyft, sänk den tätt intill porten och backa ut med snön framför dig. Vänd sedan och skjut iväg den i skopläge till upplaget. Samma grepp fungerar i entréfickor och mellan parkerade bilar.</p>
+    <p>På vändplaner: börja inifrån och arbeta utåt i varv, med plogen ställd så att snön går mot ytterkanten.</p>
+  </section>
+
+  <section>
+    <h2>Underlaget avgör hur djupt du går</h2>
+    <div class="tw"><table>
+      <tr><th>Underlag</th><th>Så gör du</th></tr>
+      <tr><td>Asfalt</td><td>Flytläge, plogen följer marken. Ta ner till svart så långt det går, det sparar sand.</td></tr>
+      <tr><td>Grus</td><td>Håll plogen någon centimeter över marken tills gruset har frusit och det finns en packad botten. Annars ligger gruset i gräset till våren.</td></tr>
+      <tr><td>Plattor och marksten</td><td>Låg fart. Uppstickande kanter river plattor och sliter skäret.</td></tr>
+      <tr><td>Kantsten, brunnar, farthinder</td><td>Lär dig var de sitter medan det är barmark. Sakta in eller lyft över dem. Snökäppar före säsongen är värda besväret.</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Farten</h2>
+    <ul>
+      <li>Snön behöver lite fart för att rulla av plogen och inte bara tryckas framför den. För låg fart ger en sträng som ramlar tillbaka.</li>
+      <li>Ju fortare du kör, desto längre kastas snön. Sänk farten vid fönster, parkerade bilar, cykelställ och glaspartier.</li>
+      <li>Krypfart i hörn, vid entréer, lekplatser och överallt där någon kan kliva ut.</li>
+      <li>Blötsnö och is är tunga. Ta smalare drag och lämna hellre en överlappning till.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Sandningen</h2>
+    <ul>
+      <li>Ploga färdigt först. Sand som ligger under nästa drag hamnar i snövallen.</li>
+      <li>Sanda så att hela den plogade bredden täcks. Med två drag blir det enklast på andra draget, eller i ett eget varv.</li>
+      <li>Lägg mer i backar, kurvor, vid entréer, övergångsställen och före trappor.</li>
+      <li>Stäng spridaren när du korsar en yta som inte är din.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Tänk på i dina områden</h2>
+    <ul>
+      <li><b>Nordanby Äng, grusgången:</b> lyft plogen något tills det frusit.</li>
+      <li><b>Rundeln:</b> dina ytor är fickorna mellan huset och ringvägen. Dra ut snön från entréerna med backdrag, och kom överens med traktorn om vem som går först så att ni inte lägger snö på varandras rena ytor.</li>
+      <li><b>Träsnidarvägen och Husknutsvägen:</b> villagator med infarter. Lyft eller bär förbi varje infart så att ingen får en vall framför garaget.</li>
+      <li><b>Ikano-gårdarna och Julius 10:</b> gångar tätt mot fasad. Börja närmast huset och arbeta utåt, och lägg snön på gräsytorna i gårdens mitt där det inte finns lekredskap.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Vanliga misstag</h2>
+    <ul>
+      <li>Att börja ploga utan att ha bestämt upplaget, och behöva flytta samma snö två gånger.</li>
+      <li>Att glömma vända plogen till andra draget.</li>
+      <li>Vallar kvar över korsande gångar, infarter och övergångsställen.</li>
+      <li>Snö över brunnar.</li>
+      <li>Högar som skymmer sikten i hörn.</li>
+      <li>Plogen i marken på ofruset grus.</li>
+    </ul>
+  </section>
+
+  <p class="note">Det här är allmänna principer för snöröjning av gång- och cykelvägar. Arbetsgivarens rutiner och kundens anvisningar om var snön får läggas gäller alltid före guiden. Jag har utgått från att vp170 är en vikplog på cirka 1,7 meter. Är det en rak plog gäller allt utom V-läget och skopläget.</p>
+</main>
+</body></html>
