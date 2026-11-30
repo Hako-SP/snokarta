@@ -1,0 +1,383 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1a242d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}</style></head><body><title>Snökarta Västerås</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: one screen. Top bar, map fills the middle, a work panel docks at the bottom. */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --ink:#14202b; --muted:#5b6b79; --line:#d5dce3;
+  --accent:#0b63ce; --accent-ink:#ffffff;
+  --todo:#d8382a; --half:#e08a00; --done:#1b9a59;
+  --land:#e6eaee; --road:#ffffff; --road-edge:#b9c2cb; --path:#9aa7b3; --bld:#cdd4db; --water:#b5d3e8; --casing:#ffffff;
+  --display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#10171d; --panel:#1a242d; --ink:#e9eff4; --muted:#93a3b1; --line:#2c3a46;
+  --accent:#4da3ff; --accent-ink:#06121e;
+  --todo:#ff6a5a; --half:#ffb02e; --done:#3fce86;
+  --land:#151d24; --road:#34424e; --road-edge:#0d1318; --path:#5b6c7a; --bld:#25313b; --water:#10304a; --casing:#0b1116;
+  color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#10171d; --panel:#1a242d; --ink:#e9eff4; --muted:#93a3b1; --line:#2c3a46;
+  --accent:#4da3ff; --accent-ink:#06121e;
+  --todo:#ff6a5a; --half:#ffb02e; --done:#3fce86;
+  --land:#151d24; --road:#34424e; --road-edge:#0d1318; --path:#5b6c7a; --bld:#25313b; --water:#10304a; --casing:#0b1116;
+  color-scheme:dark }
+.leaflet-image-layer,.leaflet-layer,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-pane,.leaflet-pane>canvas,.leaflet-pane>svg,.leaflet-tile,.leaflet-tile-container,.leaflet-zoom-box{position:absolute;left:0;top:0}.leaflet-container{overflow:hidden}.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-user-drag:none}.leaflet-tile::selection{background:0 0}.leaflet-safari .leaflet-tile{image-rendering:-webkit-optimize-contrast}.leaflet-safari .leaflet-tile-container{width:1600px;height:1600px;-webkit-transform-origin:0 0}.leaflet-marker-icon,.leaflet-marker-shadow{display:block}.leaflet-container .leaflet-overlay-pane svg{max-width:none!important;max-height:none!important}.leaflet-container .leaflet-marker-pane img,.leaflet-container .leaflet-shadow-pane img,.leaflet-container .leaflet-tile,.leaflet-container .leaflet-tile-pane img,.leaflet-container img.leaflet-image-layer{max-width:none!important;max-height:none!important;width:auto;padding:0}.leaflet-container img.leaflet-tile{mix-blend-mode:plus-lighter}.leaflet-container.leaflet-touch-zoom{-ms-touch-action:pan-x pan-y;touch-action:pan-x pan-y}.leaflet-container.leaflet-touch-drag{-ms-touch-action:pinch-zoom;touch-action:none;touch-action:pinch-zoom}.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{-ms-touch-action:none;touch-action:none}.leaflet-container{-webkit-tap-highlight-color:transparent}.leaflet-container a{-webkit-tap-highlight-color:rgba(51,181,229,.4)}.leaflet-tile{filter:inherit;visibility:hidden}.leaflet-tile-loaded{visibility:inherit}.leaflet-zoom-box{width:0;height:0;-moz-box-sizing:border-box;box-sizing:border-box;z-index:800}.leaflet-overlay-pane svg{-moz-user-select:none}.leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-shadow-pane{z-index:500}.leaflet-marker-pane{z-index:600}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}.leaflet-map-pane canvas{z-index:100}.leaflet-map-pane svg{z-index:200}.leaflet-vml-shape{width:1px;height:1px}.leaflet-control{position:relative;z-index:800;pointer-events:visiblePainted;pointer-events:auto}.leaflet-bottom,.leaflet-top{position:absolute;z-index:1000;pointer-events:none}.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}.leaflet-control{float:left;clear:both}.leaflet-right .leaflet-control{float:right}.leaflet-top .leaflet-control{margin-top:10px}.leaflet-bottom .leaflet-control{margin-bottom:10px}.leaflet-left .leaflet-control{margin-left:10px}.leaflet-right .leaflet-control{margin-right:10px}.leaflet-fade-anim .leaflet-popup{opacity:0;-webkit-transition:opacity .2s linear;-moz-transition:opacity .2s linear;transition:opacity .2s linear}.leaflet-fade-anim .leaflet-map-pane .leaflet-popup{opacity:1}.leaflet-zoom-animated{-webkit-transform-origin:0 0;-ms-transform-origin:0 0;transform-origin:0 0}svg.leaflet-zoom-animated{will-change:transform}.leaflet-zoom-anim .leaflet-zoom-animated{-webkit-transition:-webkit-transform .25s cubic-bezier(0,0,.25,1);-moz-transition:-moz-transform .25s cubic-bezier(0,0,.25,1);transition:transform .25s cubic-bezier(0,0,.25,1)}.leaflet-pan-anim .leaflet-tile,.leaflet-zoom-anim .leaflet-tile{-webkit-transition:none;-moz-transition:none;transition:none}.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}.leaflet-interactive{cursor:pointer}.leaflet-grab{cursor:-webkit-grab;cursor:-moz-grab;cursor:grab}.leaflet-crosshair,.leaflet-crosshair .leaflet-interactive{cursor:crosshair}.leaflet-control,.leaflet-popup-pane{cursor:auto}.leaflet-dragging .leaflet-grab,.leaflet-dragging .leaflet-grab .leaflet-interactive,.leaflet-dragging .leaflet-marker-draggable{cursor:move;cursor:-webkit-grabbing;cursor:-moz-grabbing;cursor:grabbing}.leaflet-image-layer,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-pane>svg path,.leaflet-tile-container{pointer-events:none}.leaflet-image-layer.leaflet-interactive,.leaflet-marker-icon.leaflet-interactive,.leaflet-pane>svg path.leaflet-interactive,svg.leaflet-image-layer.leaflet-interactive path{pointer-events:visiblePainted;pointer-events:auto}.leaflet-container{background:#ddd;outline-offset:1px}.leaflet-container a{color:#0078a8}.leaflet-zoom-box{border:2px dotted #38f;background:rgba(255,255,255,.5)}.leaflet-container{font-family:"Helvetica Neue",Arial,Helvetica,sans-serif;font-size:12px;font-size:.75rem;line-height:1.5}.leaflet-bar{box-shadow:0 1px 5px rgba(0,0,0,.65);border-radius:4px}.leaflet-bar a{background-color:#fff;border-bottom:1px solid #ccc;width:26px;height:26px;line-height:26px;display:block;text-align:center;text-decoration:none;color:#000}.leaflet-bar a,.leaflet-control-layers-toggle{background-position:50% 50%;background-repeat:no-repeat;display:block}.leaflet-bar a:focus,.leaflet-bar a:hover{background-color:#f4f4f4}.leaflet-bar a:first-child{border-top-left-radius:4px;border-top-right-radius:4px}.leaflet-bar a:last-child{border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-bottom:none}.leaflet-bar a.leaflet-disabled{cursor:default;background-color:#f4f4f4;color:#bbb}.leaflet-touch .leaflet-bar a{width:30px;height:30px;line-height:30px}.leaflet-touch .leaflet-bar a:first-child{border-top-left-radius:2px;border-top-right-radius:2px}.leaflet-touch .leaflet-bar a:last-child{border-bottom-left-radius:2px;border-bottom-right-radius:2px}.leaflet-control-zoom-in,.leaflet-control-zoom-out{font:bold 18px 'Lucida Console',Monaco,monospace;text-indent:1px}.leaflet-touch .leaflet-control-zoom-in,.leaflet-touch .leaflet-control-zoom-out{font-size:22px}.leaflet-control-layers{box-shadow:0 1px 5px rgba(0,0,0,.4);background:#fff;border-radius:5px}.leaflet-touch .leaflet-control-layers-toggle{width:44px;height:44px}.leaflet-control-layers .leaflet-control-layers-list,.leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:none}.leaflet-control-layers-expanded .leaflet-control-layers-list{display:block;position:relative}.leaflet-control-layers-expanded{padding:6px 10px 6px 6px;color:#333;background:#fff}.leaflet-control-layers-scrollbar{overflow-y:scroll;overflow-x:hidden;padding-right:5px}.leaflet-control-layers-selector{margin-top:2px;position:relative;top:1px}.leaflet-control-layers label{display:block;font-size:13px;font-size:1.08333em}.leaflet-control-layers-separator{height:0;border-top:1px solid #ddd;margin:5px -10px 5px -6px}.leaflet-container .leaflet-control-attribution{background:#fff;background:rgba(255,255,255,.8);margin:0}.leaflet-control-attribution,.leaflet-control-scale-line{padding:0 5px;color:#333;line-height:1.4}.leaflet-control-attribution a{text-decoration:none}.leaflet-control-attribution a:focus,.leaflet-control-attribution a:hover{text-decoration:underline}.leaflet-attribution-flag{display:inline!important;vertical-align:baseline!important;width:1em;height:.6669em}.leaflet-left .leaflet-control-scale{margin-left:5px}.leaflet-bottom .leaflet-control-scale{margin-bottom:5px}.leaflet-control-scale-line{border:2px solid #777;border-top:none;line-height:1.1;padding:2px 5px 1px;white-space:nowrap;-moz-box-sizing:border-box;box-sizing:border-box;background:rgba(255,255,255,.8);text-shadow:1px 1px #fff}.leaflet-control-scale-line:not(:first-child){border-top:2px solid #777;border-bottom:none;margin-top:-2px}.leaflet-control-scale-line:not(:first-child):not(:last-child){border-bottom:2px solid #777}.leaflet-touch .leaflet-bar,.leaflet-touch .leaflet-control-attribution,.leaflet-touch .leaflet-control-layers{box-shadow:none}.leaflet-touch .leaflet-bar,.leaflet-touch .leaflet-control-layers{border:2px solid rgba(0,0,0,.2);background-clip:padding-box}.leaflet-popup{position:absolute;text-align:center;margin-bottom:20px}.leaflet-popup-content-wrapper{padding:1px;text-align:left;border-radius:12px}.leaflet-popup-content{margin:13px 24px 13px 20px;line-height:1.3;font-size:13px;font-size:1.08333em;min-height:1px}.leaflet-popup-content p{margin:17px 0;margin:1.3em 0}.leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-top:-1px;margin-left:-20px;overflow:hidden;pointer-events:none}.leaflet-popup-tip{width:17px;height:17px;padding:1px;margin:-10px auto 0;pointer-events:auto;-webkit-transform:rotate(45deg);-moz-transform:rotate(45deg);-ms-transform:rotate(45deg);transform:rotate(45deg)}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fff;color:#333;box-shadow:0 3px 14px rgba(0,0,0,.4)}.leaflet-container a.leaflet-popup-close-button{position:absolute;top:0;right:0;border:none;text-align:center;width:24px;height:24px;font:16px/24px Tahoma,Verdana,sans-serif;color:#757575;text-decoration:none;background:0 0}.leaflet-container a.leaflet-popup-close-button:focus,.leaflet-container a.leaflet-popup-close-button:hover{color:#585858}.leaflet-popup-scrolled{overflow:auto}.leaflet-oldie .leaflet-popup-content-wrapper{-ms-zoom:1}.leaflet-oldie .leaflet-popup-tip{width:24px;margin:0 auto}.leaflet-oldie .leaflet-control-layers,.leaflet-oldie .leaflet-control-zoom,.leaflet-oldie .leaflet-popup-content-wrapper,.leaflet-oldie .leaflet-popup-tip{border:1px solid #999}.leaflet-div-icon{background:#fff;border:1px solid #666}.leaflet-tooltip{position:absolute;padding:6px;background-color:#fff;border:1px solid #fff;border-radius:3px;color:#222;white-space:nowrap;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.4)}.leaflet-tooltip.leaflet-interactive{cursor:pointer;pointer-events:auto}.leaflet-tooltip-bottom:before,.leaflet-tooltip-left:before,.leaflet-tooltip-right:before,.leaflet-tooltip-top:before{position:absolute;pointer-events:none;border:6px solid transparent;background:0 0;content:""}.leaflet-tooltip-bottom{margin-top:6px}.leaflet-tooltip-top{margin-top:-6px}.leaflet-tooltip-bottom:before,.leaflet-tooltip-top:before{left:50%;margin-left:-6px}.leaflet-tooltip-top:before{bottom:0;margin-bottom:-12px;border-top-color:#fff}.leaflet-tooltip-bottom:before{top:0;margin-top:-12px;margin-left:-6px;border-bottom-color:#fff}.leaflet-tooltip-left{margin-left:-6px}.leaflet-tooltip-right{margin-left:6px}.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{top:50%;margin-top:-6px}.leaflet-tooltip-left:before{right:0;margin-right:-12px;border-left-color:#fff}.leaflet-tooltip-right:before{left:0;margin-left:-12px;border-right-color:#fff}@media print{.leaflet-control{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.35;overflow:hidden}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+#app{height:100%;display:flex;flex-direction:column;min-height:0}
+.in{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#top{background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+#top .in{display:flex;align-items:center;gap:10px;padding-block:8px}
+#back{flex:none;height:40px;min-width:44px;font-size:22px;line-height:1;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600}
+.ttl{flex:1;min-width:0}
+.ttl b{display:block;font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl span{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{flex:none;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#mapwrap{flex:1;min-height:120px;position:relative}
+#map{position:absolute;inset:0;background:var(--land)}
+#attr{position:absolute;right:max(6px,env(safe-area-inset-right,0px));bottom:4px;z-index:500;font-size:10px;color:var(--muted);background:var(--panel);padding:1px 5px;border-radius:4px;opacity:.85;pointer-events:none}
+#zoom{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;z-index:500;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:22px;font-weight:600;line-height:1}
+#toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:600;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-weight:500;max-width:86%;text-align:center}
+#legend{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:10px;z-index:500;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;display:flex;flex-direction:column;gap:3px}
+#legend i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
+#panel{background:var(--panel);border-top:1px solid var(--line);flex:none;max-height:48%;overflow:auto;-webkit-overflow-scrolling:touch}
+#panel .in{padding-block:10px 12px;display:flex;flex-direction:column;gap:10px}
+h2{font-family:var(--display);font-size:17px;font-weight:700;margin:0;text-wrap:balance}
+.sum{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.big{flex:1;min-height:56px;font-size:18px;font-family:var(--display)}
+.btn.go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.warn{color:var(--todo)}
+.btn:focus-visible,.chip:focus-visible,#back:focus-visible,.stop:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stops{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.stop{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.stop.off{opacity:.6}
+.num{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:16px}
+.stop.done .num{background:var(--done);color:#fff}
+.stop .nm{min-width:0}
+.stop .nm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stop .nm span{display:block;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--done)}
+.leg{font-size:12px;color:var(--muted);padding-left:44px;font-variant-numeric:tabular-nums}
+.tag{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--half);border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-left:6px}
+.step{font-variant-numeric:tabular-nums}
+.step b{font-family:var(--display);font-size:18px}
+.seg3{display:flex;gap:6px}
+.seg3 button{flex:1;min-height:44px;border-radius:8px;border:2px solid var(--line);background:var(--bg);font-weight:600}
+.seg3 button[aria-pressed="true"]{border-color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+label.chk{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:500}
+label.chk input{width:20px;height:20px}
+.note{font-size:12.5px;color:var(--muted)}
+.mk{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);border:2px solid var(--panel);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.mk.s{background:var(--accent);color:var(--accent-ink);border-radius:6px}
+.mk.off{opacity:.55}
+.lbl{pointer-events:none}
+.lbl span{display:block;white-space:nowrap;font-size:11px;font-weight:500;color:var(--muted);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land);transform-origin:center}
+.arr svg{display:block;filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
+.me{width:18px;height:18px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 2px var(--accent)}
+.leaflet-container{font:inherit;background:var(--land)}
+@media (min-width:900px){ #app{flex-direction:row;flex-wrap:wrap} #top{width:100%} #mapwrap{order:2;height:auto} #panel{order:1;width:380px;max-height:none;border-top:0;border-right:1px solid var(--line)} }
+</style>
+<div id="app">
+  <header id="top"><div class="in">
+    <button id="back" type="button" aria-label="Till rundan" hidden>‹</button>
+    <div class="ttl"><b id="t1">Snökarta Västerås</b><span id="t2">Laddar kartan…</span></div>
+    <button id="imgbtn" class="chip" type="button" aria-pressed="true" hidden>Original</button>
+    <button id="gpsbtn" class="chip" type="button" aria-pressed="false">GPS</button>
+  </div></header>
+  <div id="mapwrap">
+    <div id="map"></div>
+    <div id="legend" hidden>
+      <span><i style="background:var(--todo)"></i>Inte draget</span>
+      <span><i style="background:var(--half)"></i>Ett drag</span>
+      <span><i style="background:var(--done)"></i>Klart</span>
+      <span><i style="background:var(--accent)"></i>Kör nu</span>
+    </div>
+    <div id="zoom"><button type="button" id="zin" aria-label="Zooma in">+</button><button type="button" id="zout" aria-label="Zooma ut">−</button></div>
+    <div id="toast" hidden></div>
+    <div id="attr">Karta © OpenStreetMap-bidragsgivare</div>
+  </div>
+  <section id="panel"><div class="in" id="pin"></div></section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var KEY='snokarta.v1';
+var st={pass:{},one:{},ptr:{},incl:{},start:null,img:true};
+try{var raw=localStorage.getItem(KEY); if(raw){var o=JSON.parse(raw); for(var k in o) st[k]=o[k];}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+var C={};
+function readColors(){['todo','half','done','accent','road','road-edge','path','bld','water','casing','land','ink'].forEach(function(n){C[n]=css('--'+n)})}
+readColors();
+
+var D=null, map=null, A={}, order=[], mode=null, sel=null, baseLayers={}, hl=null, hlNext=null, arrow=null, legLayer=null, markLayer=null, startMk=null, labelPane=null;
+var RAD=Math.PI/180;
+function hav(a,b){var dl=(b[0]-a[0])*RAD, dn=(b[1]-a[1])*RAD*Math.cos(a[0]*RAD); return 6371000*Math.sqrt(dl*dl+dn*dn)}
+function km(m){return (m/1000).toFixed(1).replace('.',',')+' km'}
+function mtxt(m){return m<1000? Math.round(m)+' m' : km(m)}
+function toast(t){var el=$('toast'); el.textContent=t; el.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){el.hidden=true},3200)}
+
+fetch('data.json').then(function(r){return r.json()}).then(init).catch(function(e){ $('t2').textContent='Kunde inte läsa kartdatan. Ladda om sidan.'; });
+
+function req(a,i){return st.one[a.id+':'+i]?1:2}
+function pas(a,i){return Math.min(st.pass[a.id+':'+i]||0, req(a,i))}
+function prog(a){var d=0,t=0; for(var i=0;i<a.segs.length;i++){d+=pas(a,i); t+=req(a,i)} return {d:d,t:t}}
+function included(a){var v=st.incl[a.id]; return v===undefined? !a.oncall : !!v}
+function startLL(){return st.start||D.start.ll}
+function dAB(x,y){var v=D.dist[x+'|'+y]; return v===undefined? D.dist[y+'|'+x] : v}
+function legGeom(x,y){var g=D.legs[x+'|'+y]; if(g) return g; g=D.legs[y+'|'+x]; return g? g.slice().reverse() : null}
+
+function computeOrder(){
+  var ids=D.areas.filter(included).map(function(a){return a.id}); var s=startLL();
+  var best=null, bestC=Infinity, used=[], cur=[];
+  function rec(c){
+    if(c>=bestC) return;
+    if(cur.length===ids.length){ var tot=c+1.3*hav(A[cur[cur.length-1]].entry,s); if(tot<bestC){bestC=tot; best=cur.slice()} return }
+    for(var i=0;i<ids.length;i++){ if(used[i]) continue; used[i]=1;
+      var step=cur.length? dAB(cur[cur.length-1],ids[i]) : 1.3*hav(s,A[ids[i]].entry);
+      cur.push(ids[i]); rec(c+step); cur.pop(); used[i]=0 }
+  }
+  if(ids.length) rec(0); else {best=[]; bestC=0}
+  order=best; order.total=bestC;
+}
+
+function init(data){
+  D=data; D.areas.forEach(function(a){A[a.id]=a});
+  map=L.map('map',{zoomControl:false,attributionControl:false,zoomSnap:0.25,zoomDelta:1,minZoom:11,maxZoom:21,
+    maxBounds:[[59.55,16.38],[59.68,16.66]]});
+  ['base','img','surf','segs','hl','labels'].forEach(function(n,i){var p=map.createPane(n); p.style.zIndex=[200,250,300,400,450,500][i]; if(n!=='segs'&&n!=='hl') p.style.pointerEvents='none'});
+  labelPane=map.getPane('labels');
+  var cv=L.canvas({pane:'base',padding:0.4});
+  // --- base map (drawn from OpenStreetMap data; no tiles needed)
+  baseLayers.water=L.polygon(D.base.water,{renderer:cv,stroke:false,fillOpacity:1,interactive:false}).addTo(map);
+  baseLayers.bld=L.polygon(D.base.blds,{renderer:cv,stroke:false,fillOpacity:1,interactive:false}).addTo(map);
+  var byRank=[[],[],[],[],[],[],[]];
+  D.base.roads.forEach(function(r){byRank[r.k].push(r.p)});
+  baseLayers.edge=[]; baseLayers.fill=[];
+  for(var k=6;k>=0;k--){ if(k<=4) baseLayers.edge[k]=L.polyline(byRank[k],{renderer:cv,interactive:false,lineCap:'round'}).addTo(map) }
+  for(k=6;k>=0;k--){ baseLayers.fill[k]=L.polyline(byRank[k],{renderer:cv,interactive:false,lineCap:'round'}).addTo(map) }
+  // street names
+  var seen={};
+  D.base.roads.forEach(function(r){ if(!r.n||r.p.length<2) return; var m=Math.floor(r.p.length/2), p=r.p[m], q=r.p[m-1]||r.p[m+1];
+    var key=r.n+'|'+Math.round(p[0]*250)+'|'+Math.round(p[1]*130); if(seen[key]) return; seen[key]=1;
+    var ang=Math.atan2((p[1]-q[1])*Math.cos(p[0]*RAD),(p[0]-q[0]))/RAD-90; while(ang>90)ang-=180; while(ang<-90)ang+=180;
+    L.marker(p,{pane:'labels',interactive:false,keyboard:false,icon:L.divIcon({className:'lbl',iconSize:[0,0],html:'<span style="transform:translate(-50%,-50%) rotate('+ang.toFixed(0)+'deg)">'+esc(r.n)+'</span>'})}).addTo(map);
+  });
+  // --- areas
+  D.areas.forEach(function(a){
+    a.L={cas:[],line:[],hit:[]};
+    a.surf=L.polygon(a.polys,{pane:'surf',stroke:false,fillOpacity:.22,interactive:false}).addTo(map);
+    a.segs.forEach(function(s,i){
+      a.L.cas[i]=L.polyline(s.p,{pane:'segs',interactive:false,lineCap:'round'}).addTo(map);
+    });
+    a.segs.forEach(function(s,i){
+      a.L.line[i]=L.polyline(s.p,{pane:'segs',interactive:false,lineCap:'round'}).addTo(map);
+      a.L.hit[i]=L.polyline(s.p,{pane:'segs',opacity:0,weight:30,interactive:true,bubblingMouseEvents:false});
+      a.L.hit[i].on('click',function(){ sel=(sel===i?null:i); render() });
+    });
+    a.imgL=L.imageOverlay(a.img.f,a.img.b,{pane:'img',interactive:false});
+  });
+  legLayer=L.layerGroup().addTo(map); markLayer=L.layerGroup().addTo(map);
+  hlNext=L.polyline([],{pane:'hl',interactive:false,dashArray:'2 10',lineCap:'round'}).addTo(map);
+  hl=L.polyline([],{pane:'hl',interactive:false,lineCap:'round'}).addTo(map);
+  map.on('zoomend',styleAll); map.on('click',function(){ if(sel!==null){sel=null; render()} });
+  $('zin').onclick=function(){map.zoomIn(1)}; $('zout').onclick=function(){map.zoomOut(1)};
+  $('back').onclick=function(){openOverview()};
+  $('imgbtn').onclick=function(){st.img=!st.img; save(); render()};
+  $('gpsbtn').onclick=toggleGps;
+  var mq=window.matchMedia('(prefers-color-scheme: dark)'); var re=function(){readColors(); styleAll(); render()};
+  if(mq.addEventListener) mq.addEventListener('change',re);
+  new MutationObserver(re).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  openOverview();
+  window.addEventListener('resize',function(){map.invalidateSize()});
+}
+
+function mpp(){return 79196/Math.pow(2,map.getZoom())}
+function styleAll(){
+  if(!map) return; var z=map.getZoom(), m=mpp();
+  var wm=[11,10,8,6.5,4,3,1.8];
+  baseLayers.water.setStyle({fillColor:C.water}); baseLayers.bld.setStyle({fillColor:C.bld});
+  for(var k=0;k<=6;k++){
+    var w=Math.max(k>=5?0.8:1.2, wm[k]/m);
+    var hide=(k>=5&&z<15)||(k===4&&z<14);
+    if(baseLayers.edge[k]) baseLayers.edge[k].setStyle({color:C['road-edge'],weight:w+2,opacity:(hide||z<13.5)?0:1});
+    baseLayers.fill[k].setStyle({color:k>=5?C.path:C.road,weight:w,opacity:hide?0:1,dashArray:k===6?'4 5':null});
+  }
+  labelPane.style.display=z>=15.5?'':'none';
+  var active=mode&&mode!=='ov'?mode:null;
+  var sw=Math.max(3,Math.min(6.5,1.6/m*3));
+  D.areas.forEach(function(a){
+    var on=a.id===active, showImg=on&&st.img;
+    a.surf.setStyle({fillColor:C.todo,fillOpacity:showImg?0:(z<14?.5:.2)});
+    for(var i=0;i<a.segs.length;i++){
+      var p=pas(a,i), r=req(a,i), col=p>=r?C.done:(p>0?C.half:C.todo);
+      var w=on?sw:Math.max(2,sw*0.55);
+      a.L.cas[i].setStyle({color:C.casing,weight:w+3,opacity:on?.9:0});
+      a.L.line[i].setStyle({color:col,weight:(on&&sel===i)?w+4:w,opacity:1});
+    }
+  });
+  hl.setStyle({color:C.accent,weight:sw+6,opacity:.95}); hlNext.setStyle({color:C.accent,weight:Math.max(3,sw-1),opacity:.9});
+}
+
+function setTitle(a,b){$('t1').textContent=a; $('t2').textContent=b}
+function gmaps(ll){return 'https://www.google.com/maps/dir/?api=1&destination='+ll[0]+'%2C'+ll[1]+'&travelmode=driving'}
+function gmapsAll(){var s=startLL(), sp=s[0]+'%2C'+s[1]; var w=order.map(function(id){var e=A[id].entry; return e[0]+'%2C'+e[1]}).join('%7C');
+  return 'https://www.google.com/maps/dir/?api=1&origin='+sp+'&destination='+sp+(w?'&waypoints='+w:'')+'&travelmode=driving'}
+
+function openOverview(){
+  if(mode&&mode!=='ov'){var a=A[mode]; a.L.hit.forEach(function(h){map.removeLayer(h)}); map.removeLayer(a.imgL)}
+  mode='ov'; sel=null; computeOrder(); render();
+  var pts=[startLL()]; order.forEach(function(id){pts.push(A[id].bounds[0],A[id].bounds[1])});
+  setTimeout(function(){map.invalidateSize(); map.fitBounds(pts,{padding:[24,24]})},0);
+}
+function openArea(id){
+  if(mode&&mode!=='ov'&&mode!==id){var p=A[mode]; p.L.hit.forEach(function(h){map.removeLayer(h)}); map.removeLayer(p.imgL)}
+  mode=id; sel=null; var a=A[id]; a.L.hit.forEach(function(h){h.addTo(map)});
+  render(); setTimeout(function(){map.invalidateSize(); map.fitBounds(a.bounds,{padding:[18,18]}); focusStep(false)},0);
+  wake();
+}
+function ptrOf(a){var p=st.ptr[a.id]||0; return Math.max(0,Math.min(p,a.tour.length))}
+function stepPts(a,k){var s=a.tour[k]; if(!s) return null; if(s[0]==='j') return [s[1],s[2]]; var p=a.segs[s[0]].p; return s[1]?p.slice().reverse():p}
+function focusStep(pan){
+  var a=A[mode]; if(!a) return; var p=stepPts(a,ptrOf(a)); if(!p||!pan) return;
+  var b=L.latLngBounds(p); if(!map.getBounds().pad(-0.12).contains(b)) map.panTo(b.getCenter(),{animate:true});
+}
+
+function render(){
+  if(!D) return;
+  legLayer.clearLayers(); markLayer.clearLayers(); if(arrow){map.removeLayer(arrow); arrow=null}
+  hl.setLatLngs([]); hlNext.setLatLngs([]);
+  var pin=$('pin');
+  if(mode==='ov'){
+    $('back').hidden=true; $('imgbtn').hidden=true; $('legend').hidden=true;
+    D.areas.forEach(function(a){ if(map.hasLayer(a.imgL)) map.removeLayer(a.imgL) });
+    var s=startLL(), totLen=0, td=0, tt=0;
+    // legs
+    var prev=null;
+    order.forEach(function(id,ix){
+      var a=A[id]; var g=prev? legGeom(prev,id) : null;
+      if(g) L.polyline(g,{color:C.accent,weight:4,opacity:.85,interactive:false}).addTo(legLayer);
+      else L.polyline([s,a.entry],{color:C.accent,weight:3,opacity:.8,dashArray:'6 8',interactive:false}).addTo(legLayer);
+      prev=id; var pr=prog(a); td+=pr.d; tt+=pr.t; totLen+=a.len;
+    });
+    if(prev) L.polyline([A[prev].entry,s],{color:C.accent,weight:3,opacity:.8,dashArray:'6 8',interactive:false}).addTo(legLayer);
+    D.areas.forEach(function(a){ var ix=order.indexOf(a.id);
+      var m=L.marker(a.entry,{icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,15],html:'<div class="mk'+(ix<0?' off':'')+'">'+(ix<0?'–':(ix+1))+'</div>'}),keyboard:false});
+      m.on('click',function(){openArea(a.id)}); m.addTo(markLayer) });
+    startMk=L.marker(s,{draggable:true,icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,15],html:'<div class="mk s">S</div>'})});
+    startMk.on('dragend',function(){var p=startMk.getLatLng(); st.start=[+p.lat.toFixed(6),+p.lng.toFixed(6)]; save(); computeOrder(); render(); toast('Startpunkten flyttad. Rutten är omräknad.')});
+    startMk.addTo(markLayer);
+    setTitle('Snökarta Västerås', order.length+' områden · '+km(order.total)+' mellan områdena');
+    var h='<h2>Rundan från '+esc(D.start.name)+'</h2>';
+    h+='<div class="sum">'+td+' av '+tt+' drag klara · '+km(totLen)+' stråk som dras två gånger</div>';
+    h+='<ol class="stops">';
+    var last=null;
+    order.forEach(function(id,ix){ var a=A[id], pr=prog(a); var d= last? dAB(last,id) : 1.3*hav(s,a.entry);
+      h+='<li><div class="leg">↓ '+(last?'':'ca ')+mtxt(d)+(last?'':' från start')+'</div>'+stopBtn(a,ix+1,pr)+'</li>'; last=id });
+    if(last) h+='<li><div class="leg">↓ ca '+mtxt(1.3*hav(A[last].entry,s))+' tillbaka till start</div></li>';
+    h+='</ol>';
+    var off=D.areas.filter(function(a){return !included(a)});
+    if(off.length){ h+='<div class="sum">Inte med i rundan</div><ol class="stops">'; off.forEach(function(a){h+='<li>'+stopBtn(a,'–',prog(a))+'</li>'}); h+='</ol>' }
+    D.areas.filter(function(a){return a.oncall}).forEach(function(a){
+      h+='<label class="chk"><input type="checkbox" id="incl_'+a.id+'"'+(included(a)?' checked':'')+'> Ta med '+esc(a.name)+' (avrop) i rundan</label>' });
+    h+='<div class="row"><a class="btn go" target="_blank" rel="noopener" href="'+gmapsAll()+'">Hela rundan i Google Maps ↗</a><button class="btn warn" type="button" id="resetall">Ny runda</button></div>';
+    if(!st.start&&D.start.approx) h+='<div class="note">Startpunkten S är ungefärlig. Dra S-markören på kartan till där maskinen står, så räknas ordningen om.</div>';
+    pin.innerHTML=h;
+    D.areas.forEach(function(a){ var b=$('open_'+a.id); if(b) b.onclick=function(){openArea(a.id)}; var c=$('incl_'+a.id); if(c) c.onchange=function(){st.incl[a.id]=c.checked; save(); openOverview()} });
+    confirmBtn($('resetall'),'Nollställ alla områden?',function(){st.pass={}; st.ptr={}; save(); render(); toast('Alla områden är nollställda.')});
+  } else {
+    var a=A[mode], pr=prog(a), k=ptrOf(a), n=a.tour.length;
+    $('back').hidden=false; $('imgbtn').hidden=false; $('imgbtn').setAttribute('aria-pressed',st.img?'true':'false'); $('legend').hidden=false;
+    if(st.img){ if(!map.hasLayer(a.imgL)) a.imgL.addTo(map) } else if(map.hasLayer(a.imgL)) map.removeLayer(a.imgL);
+    setTitle(a.name, pr.d+' av '+pr.t+' drag klara · '+mtxt(a.len)+' stråk');
+    var h='';
+    if(sel!==null){
+      var sg=a.segs[sel], p=pas(a,sel), r=req(a,sel);
+      h+='<div class="step"><b>Valt stråk</b> · '+mtxt(sg.l)+'</div><div class="seg3">';
+      [['Inte draget','todo'],['Ett drag','half'],['Klart','done']].forEach(function(t,v){ if(r===1&&v===1) return;
+        var val=(v===2?r:v); h+='<button type="button" data-v="'+val+'" aria-pressed="'+(p===val?'true':'false')+'"><span class="dot" style="background:var(--'+t[1]+')"></span>'+t[0]+'</button>' });
+      h+='</div><label class="chk"><input type="checkbox" id="one"'+(r===1?' checked':'')+'> Det här stråket dras bara en gång</label>';
+    } else if(k>=n){
+      var all=pr.d>=pr.t; var ix=order.indexOf(a.id), nx=ix>=0&&ix<order.length-1?A[order[ix+1]]:null;
+      h+='<div class="step"><b>'+(all?'Området är klart':'Körordningen är slut')+'</b>'+(all?'':' · '+(pr.t-pr.d)+' drag återstår, se röda och gula stråk')+'</div>';
+      h+='<div class="row"><button class="btn big" type="button" id="prev">‹ Backa</button>'+(nx?'<button class="btn big go" type="button" id="nextarea">Nästa: '+esc(nx.name)+' ›</button>':'<button class="btn big go" type="button" id="toov">Till rundan ›</button>')+'</div>';
+      if(nx) h+='<div class="row"><a class="btn" target="_blank" rel="noopener" href="'+gmaps(nx.entry)+'">Kör till '+esc(nx.name)+' ↗</a></div>';
+    } else {
+      var s0=a.tour[k], txt;
+      if(s0[0]==='j'){ txt='<b>Förflyttning</b> · '+mtxt(hav(s0[1],s0[2]))+' till nästa del, plogen uppe' }
+      else { var cnt=0; for(var j=0;j<=k;j++) if(a.tour[j][0]===s0[0]) cnt++; txt='<b>'+(cnt===1?'Första draget':'Andra draget, andra sidan')+'</b> · '+mtxt(a.segs[s0[0]].l) }
+      h+='<div class="step">'+txt+'<div class="sum">Steg '+(k+1)+' av '+n+'</div></div>';
+      h+='<div class="row"><button class="btn big" type="button" id="prev"'+(k===0?' disabled':'')+'>‹ Backa</button><button class="btn big go" type="button" id="next">Klar, nästa ›</button></div>';
+      var sp=stepPts(a,k); hl.setLatLngs(sp); var np=stepPts(a,k+1); if(np) hlNext.setLatLngs(np);
+      var e=sp[sp.length-1], q=sp[sp.length-2]; var brg=Math.atan2((e[1]-q[1])*Math.cos(e[0]*RAD),(e[0]-q[0]))/RAD;
+      arrow=L.marker(e,{pane:'hl',interactive:false,keyboard:false,icon:L.divIcon({className:'arr',iconSize:[30,30],iconAnchor:[15,15],
+        html:'<svg width="30" height="30" viewBox="-15 -15 30 30" style="transform:rotate('+brg.toFixed(0)+'deg)"><path d="M0 -13 L10 9 L0 4 L-10 9 Z" fill="'+C.accent+'" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>'})}).addTo(map);
+    }
+    h+='<div class="row"><a class="btn" target="_blank" rel="noopener" href="'+gmaps(a.entry)+'">Kör hit ↗</a><button class="btn warn" type="button" id="reset">Nollställ området</button></div>';
+    if(sel===null&&k<n&&k===0&&pr.d===0) h+='<div class="note">Blå linje visar nästa stråk och pilen körriktningen. Tryck på ett stråk för att bocka av det för hand.</div>';
+    pin.innerHTML=h;
+    var b;
+    if((b=$('next'))) b.onclick=function(){ var s1=a.tour[k]; if(s1[0]!=='j'){var key=a.id+':'+s1[0]; st.pass[key]=Math.min(req(a,s1[0]),(st.pass[key]||0)+1)} st.ptr[a.id]=k+1; save(); render(); focusStep(true) };
+    if((b=$('prev'))) b.onclick=function(){ if(k<=0) return; var s1=a.tour[k-1]; if(s1[0]!=='j'){var key=a.id+':'+s1[0]; st.pass[key]=Math.max(0,(st.pass[key]||0)-1)} st.ptr[a.id]=k-1; save(); render(); focusStep(true) };
+    if((b=$('nextarea'))) b.onclick=function(){ openArea(order[order.indexOf(a.id)+1]) };
+    if((b=$('toov'))) b.onclick=openOverview;
+    if(sel!==null){ Array.prototype.forEach.call(pin.querySelectorAll('.seg3 button'),function(bt){bt.onclick=function(){st.pass[a.id+':'+sel]=+bt.getAttribute('data-v'); save(); render()}});
+      var one=$('one'); one.onchange=function(){ if(one.checked) st.one[a.id+':'+sel]=1; else delete st.one[a.id+':'+sel]; save(); render() } }
+    confirmBtn($('reset'),'Nollställ '+a.name+'?',function(){ a.segs.forEach(function(_,i){delete st.pass[a.id+':'+i]}); st.ptr[a.id]=0; save(); sel=null; render(); focusStep(true) });
+  }
+  styleAll();
+}
+function stopBtn(a,num,pr){ var done=pr.t>0&&pr.d>=pr.t;
+  return '<button type="button" class="stop'+(done?' done':'')+(num==='–'?' off':'')+'" id="open_'+a.id+'"><span class="num">'+num+'</span><span class="nm"><b>'+esc(a.name)+(a.oncall?'<span class="tag">Avrop</span>':'')+'</b><span>'+esc(a.sub)+'</span><span>'+pr.d+' / '+pr.t+' drag · '+mtxt(a.len)+'</span><div class="bar"><i style="width:'+(pr.t?Math.round(100*pr.d/pr.t):0)+'%"></i></div></span><span aria-hidden="true">›</span></button>' }
+function confirmBtn(b,q,fn){ if(!b) return; var armed=false, lbl=b.textContent, t; b.onclick=function(){ if(armed){clearTimeout(t); fn(); return} armed=true; b.textContent=q+' Tryck igen'; t=setTimeout(function(){armed=false; b.textContent=lbl},3500) } }
+
+// ---- screen wake lock (optional)
+var wl=null; function wake(){ try{ if(navigator.wakeLock&&!wl) navigator.wakeLock.request('screen').then(function(l){wl=l; l.addEventListener('release',function(){wl=null})}).catch(function(){}) }catch(e){} }
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&mode&&mode!=='ov') wake() });
+
+// ---- GPS (works where the browser allows it; ticks off stretches as you drive them)
+var watchId=null, meMk=null, accC=null, hits={};
+function toggleGps(){
+  var b=$('gpsbtn');
+  if(watchId!==null){ navigator.geolocation.clearWatch(watchId); watchId=null; b.setAttribute('aria-pressed','false'); if(meMk){map.removeLayer(meMk); map.removeLayer(accC); meMk=null} return }
+  if(!navigator.geolocation){ toast('Den här visningen har ingen GPS.'); return }
+  b.setAttribute('aria-pressed','true');
+  try{ watchId=navigator.geolocation.watchPosition(function(p){ onFix(p.coords.latitude,p.coords.longitude,p.coords.accuracy) },
+    function(){ toast('GPS är inte tillgänglig här. Kartan fungerar ändå, bocka av för hand.'); if(watchId!==null) navigator.geolocation.clearWatch(watchId); watchId=null; b.setAttribute('aria-pressed','false') },
+    {enableHighAccuracy:true,maximumAge:2000,timeout:15000}) }catch(e){ toast('GPS är inte tillgänglig här.'); b.setAttribute('aria-pressed','false') }
+}
+function samples(a,i){ var s=a.segs[i]; if(s.sm) return s.sm; var out=[], p=s.p; for(var j=0;j<p.length-1;j++){ var d=hav(p[j],p[j+1]), n=Math.max(1,Math.round(d/4)); for(var t=0;t<n;t++) out.push([p[j][0]+(p[j+1][0]-p[j][0])*t/n, p[j][1]+(p[j+1][1]-p[j][1])*t/n]) } out.push(p[p.length-1]); s.sm=out; return out }
+function onFix(lat,lon,acc){
+  var ll=[lat,lon];
+  if(!meMk){ accC=L.circle(ll,{radius:acc||10,pane:'hl',color:C.accent,weight:1,fillOpacity:.12,interactive:false}).addTo(map); meMk=L.marker(ll,{pane:'hl',interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[18,18],iconAnchor:[9,9],html:'<div class="me"></div>'})}).addTo(map) }
+  else { meMk.setLatLng(ll); accC.setLatLng(ll); accC.setRadius(acc||10) }
+  if(!map.getBounds().pad(-0.15).contains(ll)) map.panTo(ll);
+  if(mode==='ov'||!mode||acc>25) return;
+  var a=A[mode], R=Math.max(7,Math.min(acc||8,12)), ch=false;
+  for(var i=0;i<a.segs.length;i++){
+    var sm=samples(a,i), key=a.id+':'+i, h=hits[key]||(hits[key]={}), any=false;
+    for(var j=0;j<sm.length;j++){ if(hav(ll,sm[j])<=R){ h[j]=1; any=true } }
+    if(!any) continue;
+    var c=0; for(var q in h) c++;
+    if(c>=Math.max(2,0.7*sm.length)){ hits[key]={}; var r=req(a,i), cur=st.pass[key]||0; if(cur<r){ st.pass[key]=cur+1; ch=true; toast(cur+1>=r?'Stråk klart':'Ett drag avbockat') } }
+  }
+  if(ch){ save(); render() }
+}
+window.__snokarta={fix:onFix,state:st,open:openArea,areas:function(){return D&&D.areas}};
+})();
+</script>
+</body></html>
