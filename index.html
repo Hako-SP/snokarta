@@ -81,6 +81,10 @@ label.chk input{width:20px;height:20px}
 .mk{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);border:2px solid var(--panel);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .mk.s{background:var(--accent);color:var(--accent-ink);border-radius:6px}
 .mk.off{opacity:.55}
+.mk.sand{width:26px;height:26px;border-radius:6px;background:var(--half);color:#1a1205;font-size:12px}
+.mk.sand.on{outline:3px solid var(--accent);outline-offset:1px}
+.card{border:2px solid var(--half);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.stop .far{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .lbl{pointer-events:none}
 .lbl span{display:block;white-space:nowrap;font-size:11px;font-weight:500;color:var(--muted);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land);transform-origin:center}
 .arr svg{display:block;filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
@@ -116,7 +120,7 @@ label.chk input{width:20px;height:20px}
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var KEY='snokarta.v1';
-var st={pass:{},one:{},ptr:{},incl:{},start:null,img:true};
+var st={pass:{},one:{},ptr:{},incl:{},start:null,img:true,sand:{}};
 try{var raw=localStorage.getItem(KEY); if(raw){var o=JSON.parse(raw); for(var k in o) st[k]=o[k];}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
@@ -124,7 +128,7 @@ var C={};
 function readColors(){['todo','half','done','accent','road','road-edge','path','bld','water','casing','land','ink'].forEach(function(n){C[n]=css('--'+n)})}
 readColors();
 
-var D=null, map=null, A={}, order=[], mode=null, sel=null, baseLayers={}, hl=null, hlNext=null, arrow=null, legLayer=null, markLayer=null, startMk=null, labelPane=null;
+var D=null, map=null, A={}, order=[], mode=null, sel=null, baseLayers={}, hl=null, hlNext=null, arrow=null, legLayer=null, markLayer=null, startMk=null, labelPane=null, sandSel=null, moveSand=false, lastFix=null;
 var RAD=Math.PI/180;
 function hav(a,b){var dl=(b[0]-a[0])*RAD, dn=(b[1]-a[1])*RAD*Math.cos(a[0]*RAD); return 6371000*Math.sqrt(dl*dl+dn*dn)}
 function km(m){return (m/1000).toFixed(1).replace('.',',')+' km'}
@@ -158,7 +162,7 @@ function computeOrder(){
 function init(data){
   D=data; D.areas.forEach(function(a){A[a.id]=a});
   map=L.map('map',{zoomControl:false,attributionControl:false,zoomSnap:0.25,zoomDelta:1,minZoom:11,maxZoom:21,
-    maxBounds:[[59.55,16.38],[59.68,16.66]]});
+    maxBounds:[[59.55,16.38],[59.71,16.69]]});
   ['base','img','surf','segs','hl','labels'].forEach(function(n,i){var p=map.createPane(n); p.style.zIndex=[200,250,300,400,450,500][i]; if(n!=='segs'&&n!=='hl') p.style.pointerEvents='none'});
   labelPane=map.getPane('labels');
   var cv=L.canvas({pane:'base',padding:0.4});
@@ -194,7 +198,7 @@ function init(data){
   legLayer=L.layerGroup().addTo(map); markLayer=L.layerGroup().addTo(map);
   hlNext=L.polyline([],{pane:'hl',interactive:false,dashArray:'2 10',lineCap:'round'}).addTo(map);
   hl=L.polyline([],{pane:'hl',interactive:false,lineCap:'round'}).addTo(map);
-  map.on('zoomend',styleAll); map.on('click',function(){ if(sel!==null){sel=null; render()} });
+  map.on('zoomend',styleAll); map.on('click',function(){ if(sel!==null||sandSel!==null){sel=null; sandSel=null; moveSand=false; render()} });
   $('zin').onclick=function(){map.zoomIn(1)}; $('zout').onclick=function(){map.zoomOut(1)};
   $('back').onclick=function(){openOverview()};
   $('imgbtn').onclick=function(){st.img=!st.img; save(); render()};
@@ -233,6 +237,24 @@ function styleAll(){
   hl.setStyle({color:C.accent,weight:sw+6,opacity:.95}); hlNext.setStyle({color:C.accent,weight:Math.max(3,sw-1),opacity:.9});
 }
 
+function sandLL(s){return (st.sand&&st.sand[s.id])||s.ll}
+function sandById(id){var r=null; (D.sand||[]).forEach(function(s){if(s.id===id) r=s}); return r}
+function refLL(){ if(watchId!==null&&lastFix) return lastFix; if(mode&&mode!=='ov') return A[mode].entry; return startLL() }
+function sandSorted(){ var r=refLL(); return (D.sand||[]).map(function(s){return {s:s,d:1.3*hav(r,sandLL(s))}}).sort(function(a,b){return a.d-b.d}) }
+function selectSand(id,pan){ sandSel=id; moveSand=false; sel=null; render(); var s=sandById(id); if(pan&&s) map.setView(sandLL(s),Math.max(map.getZoom(),15)); $('panel').scrollTop=0 }
+function sandCard(){ if(sandSel===null) return ''; var s=sandById(sandSel); if(!s){sandSel=null; return ''} var ll=sandLL(s);
+  var h='<div class="card"><div class="step"><b>Sand: '+esc(s.name)+'</b> · ca '+mtxt(1.3*hav(refLL(),ll))+'</div><div class="sum">'+esc(s.sub)+'</div>';
+  if(s.unsure&&!st.sand[s.id]) h+='<div class="note">Läget är osäkert. Flytta markören när du vet var högen ligger.</div>';
+  h+='<div class="row"><a class="btn go" target="_blank" rel="noopener" href="'+gmaps(ll)+'">Kör hit ↗</a><button class="btn" type="button" id="sandmove">'+(moveSand?'Dra markören nu':'Flytta markören')+'</button><button class="btn" type="button" id="sandclose">Stäng</button></div></div>'; return h }
+function bindSand(pin){ var b;
+  if((b=$('sandmove'))) b.onclick=function(){ moveSand=true; render(); toast('Dra ▲-markören till rätt plats.') };
+  if((b=$('sandclose'))) b.onclick=function(){ sandSel=null; moveSand=false; render() };
+  Array.prototype.forEach.call(pin.querySelectorAll('[data-sand]'),function(bt){ bt.onclick=function(){ selectSand(bt.getAttribute('data-sand'),true) } }) }
+function drawSand(){ (D.sand||[]).forEach(function(s){ var on=sandSel===s.id;
+  var m=L.marker(sandLL(s),{draggable:on&&moveSand,keyboard:false,zIndexOffset:on?500:-100,icon:L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],html:'<div class="mk sand'+(on?' on':'')+'">▲</div>'})});
+  m.on('click',function(){ selectSand(s.id,false) });
+  m.on('dragend',function(){ var p=m.getLatLng(); st.sand[s.id]=[+p.lat.toFixed(6),+p.lng.toFixed(6)]; moveSand=false; save(); render(); toast('Sandhögen är flyttad.') });
+  m.addTo(markLayer) }) }
 function setTitle(a,b){$('t1').textContent=a; $('t2').textContent=b}
 function gmaps(ll){return 'https://www.google.com/maps/dir/?api=1&destination='+ll[0]+'%2C'+ll[1]+'&travelmode=driving'}
 function gmapsAll(){var s=startLL(), sp=s[0]+'%2C'+s[1]; var w=order.map(function(id){var e=A[id].entry; return e[0]+'%2C'+e[1]}).join('%7C');
@@ -261,7 +283,7 @@ function render(){
   if(!D) return;
   legLayer.clearLayers(); markLayer.clearLayers(); if(arrow){map.removeLayer(arrow); arrow=null}
   hl.setLatLngs([]); hlNext.setLatLngs([]);
-  var pin=$('pin');
+  var pin=$('pin'); drawSand();
   if(mode==='ov'){
     $('back').hidden=true; $('imgbtn').hidden=true; $('legend').hidden=true;
     D.areas.forEach(function(a){ if(map.hasLayer(a.imgL)) map.removeLayer(a.imgL) });
@@ -282,7 +304,7 @@ function render(){
     startMk.on('dragend',function(){var p=startMk.getLatLng(); st.start=[+p.lat.toFixed(6),+p.lng.toFixed(6)]; save(); computeOrder(); render(); toast('Startpunkten flyttad. Rutten är omräknad.')});
     startMk.addTo(markLayer);
     setTitle('Snökarta Västerås', order.length+' områden · '+km(order.total)+' mellan områdena');
-    var h='<h2>Rundan från '+esc(D.start.name)+'</h2>';
+    var h=sandCard()+'<h2>Rundan från '+esc(D.start.name)+'</h2>';
     h+='<div class="sum">'+td+' av '+tt+' drag klara · '+km(totLen)+' stråk som dras två gånger</div>';
     h+='<ol class="stops">';
     var last=null;
@@ -295,8 +317,11 @@ function render(){
     D.areas.filter(function(a){return a.oncall}).forEach(function(a){
       h+='<label class="chk"><input type="checkbox" id="incl_'+a.id+'"'+(included(a)?' checked':'')+'> Ta med '+esc(a.name)+' (avrop) i rundan</label>' });
     h+='<div class="row"><a class="btn go" target="_blank" rel="noopener" href="'+gmapsAll()+'">Hela rundan i Google Maps ↗</a><a class="btn" target="_blank" rel="noopener" href="https://hako-sp.github.io/snokarta/guide.html">Plogguide ↗</a><button class="btn warn" type="button" id="resetall">Ny runda</button></div>';
+    if(D.sand&&D.sand.length){ h+='<h2>Sandhögar</h2><div class="sum">Närmast först, räknat från '+(watchId!==null&&lastFix?'din position':'start')+'. ▲ på kartan.</div><ol class="stops">';
+      sandSorted().forEach(function(x){ h+='<li><button type="button" class="stop" data-sand="'+x.s.id+'"><span class="mk sand" style="box-shadow:none">▲</span><span class="nm"><b>'+esc(x.s.name)+'</b><span>'+esc(x.s.sub)+(x.s.unsure&&!st.sand[x.s.id]?' · osäkert läge':'')+'</span></span><span class="far">ca '+mtxt(x.d)+' ›</span></button></li>' });
+      h+='</ol>' }
     if(!st.start&&D.start.approx) h+='<div class="note">Startpunkten S är ungefärlig. Dra S-markören på kartan till där maskinen står, så räknas ordningen om.</div>';
-    pin.innerHTML=h;
+    pin.innerHTML=h; bindSand(pin);
     D.areas.forEach(function(a){ var b=$('open_'+a.id); if(b) b.onclick=function(){openArea(a.id)}; var c=$('incl_'+a.id); if(c) c.onchange=function(){st.incl[a.id]=c.checked; save(); openOverview()} });
     confirmBtn($('resetall'),'Nollställ alla områden?',function(){st.pass={}; st.ptr={}; save(); render(); toast('Alla områden är nollställda.')});
   } else {
@@ -304,7 +329,7 @@ function render(){
     $('back').hidden=false; $('imgbtn').hidden=false; $('imgbtn').setAttribute('aria-pressed',st.img?'true':'false'); $('legend').hidden=false;
     if(st.img){ if(!map.hasLayer(a.imgL)) a.imgL.addTo(map) } else if(map.hasLayer(a.imgL)) map.removeLayer(a.imgL);
     setTitle(a.name, pr.d+' av '+pr.t+' drag klara · '+mtxt(a.len)+' stråk');
-    var h='';
+    var h=sandCard();
     if(sel!==null){
       var sg=a.segs[sel], p=pas(a,sel), r=req(a,sel);
       h+='<div class="step"><b>Valt stråk</b> · '+mtxt(sg.l)+'</div><div class="seg3">';
@@ -327,9 +352,10 @@ function render(){
       arrow=L.marker(e,{pane:'hl',interactive:false,keyboard:false,icon:L.divIcon({className:'arr',iconSize:[30,30],iconAnchor:[15,15],
         html:'<svg width="30" height="30" viewBox="-15 -15 30 30" style="transform:rotate('+brg.toFixed(0)+'deg)"><path d="M0 -13 L10 9 L0 4 L-10 9 Z" fill="'+C.accent+'" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>'})}).addTo(map);
     }
+    var ns=sandSorted()[0]; if(ns&&sandSel===null) h+='<div class="row"><button class="btn" type="button" data-sand="'+ns.s.id+'">▲ Närmaste sand: '+esc(ns.s.name)+' · ca '+mtxt(ns.d)+'</button></div>';
     h+='<div class="row"><a class="btn" target="_blank" rel="noopener" href="'+gmaps(a.entry)+'">Kör hit ↗</a><button class="btn warn" type="button" id="reset">Nollställ området</button></div>';
     if(sel===null&&k<n&&k===0&&pr.d===0) h+='<div class="note">Blå linje visar nästa stråk och pilen körriktningen. Tryck på ett stråk för att bocka av det för hand.</div>';
-    pin.innerHTML=h;
+    pin.innerHTML=h; bindSand(pin);
     var b;
     if((b=$('next'))) b.onclick=function(){ var s1=a.tour[k]; if(s1[0]!=='j'){var key=a.id+':'+s1[0]; st.pass[key]=Math.min(req(a,s1[0]),(st.pass[key]||0)+1)} st.ptr[a.id]=k+1; save(); render(); focusStep(true) };
     if((b=$('prev'))) b.onclick=function(){ if(k<=0) return; var s1=a.tour[k-1]; if(s1[0]!=='j'){var key=a.id+':'+s1[0]; st.pass[key]=Math.max(0,(st.pass[key]||0)-1)} st.ptr[a.id]=k-1; save(); render(); focusStep(true) };
@@ -362,7 +388,7 @@ function toggleGps(){
 }
 function samples(a,i){ var s=a.segs[i]; if(s.sm) return s.sm; var out=[], p=s.p; for(var j=0;j<p.length-1;j++){ var d=hav(p[j],p[j+1]), n=Math.max(1,Math.round(d/4)); for(var t=0;t<n;t++) out.push([p[j][0]+(p[j+1][0]-p[j][0])*t/n, p[j][1]+(p[j+1][1]-p[j][1])*t/n]) } out.push(p[p.length-1]); s.sm=out; return out }
 function onFix(lat,lon,acc){
-  var ll=[lat,lon];
+  var ll=[lat,lon]; lastFix=ll;
   if(!meMk){ accC=L.circle(ll,{radius:acc||10,pane:'hl',color:C.accent,weight:1,fillOpacity:.12,interactive:false}).addTo(map); meMk=L.marker(ll,{pane:'hl',interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[18,18],iconAnchor:[9,9],html:'<div class="me"></div>'})}).addTo(map) }
   else { meMk.setLatLng(ll); accC.setLatLng(ll); accC.setRadius(acc||10) }
   if(!map.getBounds().pad(-0.15).contains(ll)) map.panTo(ll);
@@ -377,7 +403,7 @@ function onFix(lat,lon,acc){
   }
   if(ch){ save(); render() }
 }
-window.__snokarta={fix:onFix,state:st,open:openArea,areas:function(){return D&&D.areas}};
+window.__snokarta={sand:selectSand,fix:onFix,state:st,open:openArea,areas:function(){return D&&D.areas}};
 })();
 </script>
 </body></html>
