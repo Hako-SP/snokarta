@@ -44,6 +44,12 @@ button{font:inherit;color:inherit}
 #attr{position:absolute;right:max(6px,env(safe-area-inset-right,0px));bottom:4px;z-index:500;font-size:10px;color:var(--muted);background:var(--panel);padding:1px 5px;border-radius:4px;opacity:.85;pointer-events:none}
 #zoom{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;z-index:500;display:flex;flex-direction:column;gap:6px}
 #zoom button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:22px;font-weight:600;line-height:1}
+#zoom button{display:flex;align-items:center;justify-content:center;padding:0}
+#zoom button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#app.full #top,#app.full #legend{display:none}
+#app.full #pin>:not(.card):not(.step):not(.seg3):not(.row),#app.full #pin>.row:not(:has(.big)){display:none}
+#app.full #panel:not(:has(.card,.step)){display:none}
+#app.full #panel .in{padding-block:8px}
 #toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:600;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-weight:500;max-width:86%;text-align:center}
 #legend{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:10px;z-index:500;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;display:flex;flex-direction:column;gap:3px}
 #legend i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
@@ -107,7 +113,7 @@ label.chk input{width:20px;height:20px}
       <span><i style="background:var(--done)"></i>Klart</span>
       <span><i style="background:var(--accent)"></i>Kör nu</span>
     </div>
-    <div id="zoom"><button type="button" id="zin" aria-label="Zooma in">+</button><button type="button" id="zout" aria-label="Zooma ut">−</button></div>
+    <div id="zoom"><button type="button" id="zin" aria-label="Zooma in">+</button><button type="button" id="zout" aria-label="Zooma ut">−</button><button type="button" id="folbtn" aria-label="Följ min position" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button type="button" id="fsbtn" aria-label="Helskärm" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
     <div id="toast" hidden></div>
     <div id="attr">Karta © OpenStreetMap-bidragsgivare</div>
   </div>
@@ -128,7 +134,7 @@ var C={};
 function readColors(){['todo','half','done','accent','road','road-edge','path','bld','water','casing','land','ink'].forEach(function(n){C[n]=css('--'+n)})}
 readColors();
 
-var D=null, map=null, A={}, order=[], mode=null, sel=null, baseLayers={}, hl=null, hlNext=null, arrow=null, legLayer=null, markLayer=null, startMk=null, labelPane=null, sandSel=null, moveSand=false, lastFix=null;
+var D=null, map=null, A={}, order=[], mode=null, sel=null, baseLayers={}, hl=null, hlNext=null, arrow=null, legLayer=null, markLayer=null, startMk=null, labelPane=null, sandSel=null, moveSand=false, lastFix=null, follow=false, full=false;
 var RAD=Math.PI/180;
 function hav(a,b){var dl=(b[0]-a[0])*RAD, dn=(b[1]-a[1])*RAD*Math.cos(a[0]*RAD); return 6371000*Math.sqrt(dl*dl+dn*dn)}
 function km(m){return (m/1000).toFixed(1).replace('.',',')+' km'}
@@ -203,6 +209,11 @@ function init(data){
   $('back').onclick=function(){openOverview()};
   $('imgbtn').onclick=function(){st.img=!st.img; save(); render()};
   $('gpsbtn').onclick=toggleGps;
+  $('folbtn').onclick=function(){ if(follow){ setFollow(false); return } if(watchId===null) toggleGps(); else setFollow(true) };
+  $('fsbtn').onclick=function(){ setFull(!full) };
+  map.on('dragstart',function(){ if(follow){ setFollow(false); toast('Kartan följer inte längre. Tryck på siktet för att följa igen.') } });
+  var fsch=function(){ if(full&&!(document.fullscreenElement||document.webkitFullscreenElement)&&fsOn) setFull(false); setTimeout(function(){map.invalidateSize()},80) };
+  document.addEventListener('fullscreenchange',fsch); document.addEventListener('webkitfullscreenchange',fsch);
   var mq=window.matchMedia('(prefers-color-scheme: dark)'); var re=function(){readColors(); styleAll(); render()};
   if(mq.addEventListener) mq.addEventListener('change',re);
   new MutationObserver(re).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -210,6 +221,15 @@ function init(data){
   window.addEventListener('resize',function(){map.invalidateSize()});
 }
 
+var fsOn=false;
+function setFollow(v){ follow=v; $('folbtn').setAttribute('aria-pressed',v?'true':'false'); if(v&&lastFix) map.setView(lastFix,Math.max(map.getZoom(),17)) }
+function setFull(v){ full=v; $('app').classList.toggle('full',v); $('fsbtn').setAttribute('aria-pressed',v?'true':'false');
+  try{ var d=document, el=d.documentElement, cur=d.fullscreenElement||d.webkitFullscreenElement, f, pr;
+    if(v&&!cur){ f=el.requestFullscreen||el.webkitRequestFullscreen; if(f){ pr=f.call(el); if(pr&&pr.then) pr.then(function(){fsOn=true},function(){fsOn=false}); else fsOn=true } }
+    else if(!v&&cur){ fsOn=false; f=d.exitFullscreen||d.webkitExitFullscreen; if(f){ pr=f.call(d); if(pr&&pr.catch) pr.catch(function(){}) } }
+    else if(!v) fsOn=false;
+  }catch(e){}
+  setTimeout(function(){map.invalidateSize(); if(follow&&lastFix) map.panTo(lastFix,{animate:false})},80); if(v) wake() }
 function mpp(){return 79196/Math.pow(2,map.getZoom())}
 function styleAll(){
   if(!map) return; var z=map.getZoom(), m=mpp();
@@ -241,7 +261,7 @@ function sandLL(s){return (st.sand&&st.sand[s.id])||s.ll}
 function sandById(id){var r=null; (D.sand||[]).forEach(function(s){if(s.id===id) r=s}); return r}
 function refLL(){ if(watchId!==null&&lastFix) return lastFix; if(mode&&mode!=='ov') return A[mode].entry; return startLL() }
 function sandSorted(){ var r=refLL(); return (D.sand||[]).map(function(s){return {s:s,d:1.3*hav(r,sandLL(s))}}).sort(function(a,b){return a.d-b.d}) }
-function selectSand(id,pan){ sandSel=id; moveSand=false; sel=null; render(); var s=sandById(id); if(pan&&s) map.setView(sandLL(s),Math.max(map.getZoom(),15)); $('panel').scrollTop=0 }
+function selectSand(id,pan){ sandSel=id; moveSand=false; sel=null; render(); var s=sandById(id); if(pan&&s&&follow) setFollow(false); if(pan&&s) map.setView(sandLL(s),Math.max(map.getZoom(),15)); $('panel').scrollTop=0 }
 function sandCard(){ if(sandSel===null) return ''; var s=sandById(sandSel); if(!s){sandSel=null; return ''} var ll=sandLL(s);
   var h='<div class="card"><div class="step"><b>Sand: '+esc(s.name)+'</b> · ca '+mtxt(1.3*hav(refLL(),ll))+'</div><div class="sum">'+esc(s.sub)+'</div>';
   if(s.unsure&&!st.sand[s.id]) h+='<div class="note">Läget är osäkert. Flytta markören när du vet var högen ligger.</div>';
@@ -275,7 +295,7 @@ function openArea(id){
 function ptrOf(a){var p=st.ptr[a.id]||0; return Math.max(0,Math.min(p,a.tour.length))}
 function stepPts(a,k){var s=a.tour[k]; if(!s) return null; if(s[0]==='j') return [s[1],s[2]]; var p=a.segs[s[0]].p; return s[1]?p.slice().reverse():p}
 function focusStep(pan){
-  var a=A[mode]; if(!a) return; var p=stepPts(a,ptrOf(a)); if(!p||!pan) return;
+  var a=A[mode]; if(!a) return; var p=stepPts(a,ptrOf(a)); if(!p||!pan||(follow&&lastFix)) return;
   var b=L.latLngBounds(p); if(!map.getBounds().pad(-0.12).contains(b)) map.panTo(b.getCenter(),{animate:true});
 }
 
@@ -379,19 +399,19 @@ document.addEventListener('visibilitychange',function(){ if(document.visibilityS
 var watchId=null, meMk=null, accC=null, hits={};
 function toggleGps(){
   var b=$('gpsbtn');
-  if(watchId!==null){ navigator.geolocation.clearWatch(watchId); watchId=null; b.setAttribute('aria-pressed','false'); if(meMk){map.removeLayer(meMk); map.removeLayer(accC); meMk=null} return }
+  if(watchId!==null){ navigator.geolocation.clearWatch(watchId); watchId=null; b.setAttribute('aria-pressed','false'); setFollow(false); lastFix=null; if(meMk){map.removeLayer(meMk); map.removeLayer(accC); meMk=null} return }
   if(!navigator.geolocation){ toast('Den här visningen har ingen GPS.'); return }
-  b.setAttribute('aria-pressed','true');
+  b.setAttribute('aria-pressed','true'); setFollow(true);
   try{ watchId=navigator.geolocation.watchPosition(function(p){ onFix(p.coords.latitude,p.coords.longitude,p.coords.accuracy) },
-    function(){ toast('GPS är inte tillgänglig här. Kartan fungerar ändå, bocka av för hand.'); if(watchId!==null) navigator.geolocation.clearWatch(watchId); watchId=null; b.setAttribute('aria-pressed','false') },
-    {enableHighAccuracy:true,maximumAge:2000,timeout:15000}) }catch(e){ toast('GPS är inte tillgänglig här.'); b.setAttribute('aria-pressed','false') }
+    function(err){ if(err&&err.code!==1&&lastFix){ toast('Tappade GPS-signalen, försöker igen.'); return } toast('GPS är inte tillgänglig här. Kartan fungerar ändå, bocka av för hand.'); if(watchId!==null) navigator.geolocation.clearWatch(watchId); watchId=null; b.setAttribute('aria-pressed','false'); setFollow(false) },
+    {enableHighAccuracy:true,maximumAge:2000,timeout:15000}) }catch(e){ toast('GPS är inte tillgänglig här.'); b.setAttribute('aria-pressed','false'); setFollow(false) }
 }
 function samples(a,i){ var s=a.segs[i]; if(s.sm) return s.sm; var out=[], p=s.p; for(var j=0;j<p.length-1;j++){ var d=hav(p[j],p[j+1]), n=Math.max(1,Math.round(d/4)); for(var t=0;t<n;t++) out.push([p[j][0]+(p[j+1][0]-p[j][0])*t/n, p[j][1]+(p[j+1][1]-p[j][1])*t/n]) } out.push(p[p.length-1]); s.sm=out; return out }
 function onFix(lat,lon,acc){
   var ll=[lat,lon]; lastFix=ll;
   if(!meMk){ accC=L.circle(ll,{radius:acc||10,pane:'hl',color:C.accent,weight:1,fillOpacity:.12,interactive:false}).addTo(map); meMk=L.marker(ll,{pane:'hl',interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[18,18],iconAnchor:[9,9],html:'<div class="me"></div>'})}).addTo(map) }
   else { meMk.setLatLng(ll); accC.setLatLng(ll); accC.setRadius(acc||10) }
-  if(!map.getBounds().pad(-0.15).contains(ll)) map.panTo(ll);
+  if(follow){ if(map.getZoom()<16.5) map.setView(ll,17); else map.panTo(ll,{animate:true,duration:0.6}) }
   if(mode==='ov'||!mode||acc>25) return;
   var a=A[mode], R=Math.max(7,Math.min(acc||8,12)), ch=false;
   for(var i=0;i<a.segs.length;i++){
@@ -403,7 +423,7 @@ function onFix(lat,lon,acc){
   }
   if(ch){ save(); render() }
 }
-window.__snokarta={sand:selectSand,fix:onFix,state:st,open:openArea,areas:function(){return D&&D.areas}};
+window.__snokarta={follow:function(){return follow},full:function(){return full},sand:selectSand,fix:onFix,state:st,open:openArea,areas:function(){return D&&D.areas}};
 })();
 </script>
 </body></html>
