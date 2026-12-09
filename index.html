@@ -207,6 +207,7 @@ function computeOrder(){
 function init(data){
   D=data; D.areas.forEach(function(a){A[a.id]=a});
   if(D.ver&&st.dver!==D.ver){ st.pass={}; st.ptr={}; st.one={}; st.snowHide={}; st.snowPos={}; st.dver=D.ver; save() }
+  st.arev=st.arev||{}; D.areas.forEach(function(a){ var r=a.rev||0; if((st.arev[a.id]||0)!==r){ [st.pass,st.one].forEach(function(o){ for(var k in o) if(k.indexOf(a.id+':')===0) delete o[k] }); delete st.ptr[a.id]; st.arev[a.id]=r; save() } });
   map=L.map('map',{zoomControl:false,attributionControl:false,zoomSnap:0.25,zoomDelta:1,minZoom:11,maxZoom:21,
     maxBounds:[[59.55,16.38],[59.71,16.69]]});
   ['base','img','surf','segs','hl','labels'].forEach(function(n,i){var p=map.createPane(n); p.style.zIndex=[200,250,300,400,450,500][i]; if(n!=='segs'&&n!=='hl') p.style.pointerEvents='none'});
