@@ -177,6 +177,7 @@ function computeOrder(){
 
 function init(data){
   D=data; D.areas.forEach(function(a){A[a.id]=a});
+  if(D.ver&&st.dver!==D.ver){ st.pass={}; st.ptr={}; st.one={}; st.snowHide={}; st.snowPos={}; st.dver=D.ver; save() }
   map=L.map('map',{zoomControl:false,attributionControl:false,zoomSnap:0.25,zoomDelta:1,minZoom:11,maxZoom:21,
     maxBounds:[[59.55,16.38],[59.71,16.69]]});
   ['base','img','surf','segs','hl','labels'].forEach(function(n,i){var p=map.createPane(n); p.style.zIndex=[200,250,300,400,450,500][i]; if(n!=='segs'&&n!=='hl') p.style.pointerEvents='none'});
@@ -295,15 +296,15 @@ function drawSand(){ (D.sand||[]).forEach(function(s){ var on=sandSel===s.id;
   m.on('dragend',function(){ var p=m.getLatLng(); st.sand[s.id]=[+p.lat.toFixed(6),+p.lng.toFixed(6)]; moveSand=false; save(); render(); toast('Sandhögen är flyttad.') });
   m.addTo(markLayer) }) }
 var FLAKE='<svg width="16" height="16" viewBox="-12 -12 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5"/></svg>';
-function snowList(a){ var out=[]; (a.snow||[]).forEach(function(s,i){ var id=a.id+':'+i; if(st.snowHide[id]) return; out.push({id:id,ll:st.snowPos[id]||s.ll,own:false}) });
+function snowList(a){ var out=[]; (a.snow||[]).forEach(function(s,i){ var id=a.id+':'+i; if(st.snowHide[id]) return; out.push({id:id,ll:st.snowPos[id]||s.ll,own:false,m:s.k==='m'}) });
   (st.snowAdd||[]).forEach(function(s){ if(s.a===a.id) out.push({id:s.id,ll:st.snowPos[s.id]||s.ll,own:true}) }); return out }
 function drawSnow(){ if(!mode||mode==='ov'||!st.snowOn) return; snowList(A[mode]).forEach(function(s){ var on=snowSel===s.id;
-  var m=L.marker(s.ll,{draggable:on&&moveSnow,keyboard:false,zIndexOffset:on?400:-200,icon:L.divIcon({className:'',iconSize:[28,28],iconAnchor:[14,14],html:'<div class="mk snow'+(on?' on':'')+(s.own?' own':'')+'">'+FLAKE+'</div>'})});
+  var m=L.marker(s.ll,{draggable:on&&moveSnow,keyboard:false,zIndexOffset:on?400:-200,icon:L.divIcon({className:'',iconSize:[28,28],iconAnchor:[14,14],html:'<div class="mk snow'+(on?' on':'')+(s.own||s.m?' own':'')+'">'+FLAKE+'</div>'})});
   m.on('click',function(){ snowSel=s.id; sandSel=null; sel=null; moveSnow=false; render(); $('panel').scrollTop=0 });
   m.on('dragend',function(){ var p=m.getLatLng(); st.snowPos[s.id]=[+p.lat.toFixed(6),+p.lng.toFixed(6)]; moveSnow=false; save(); render(); toast('Snöupplaget är flyttat.') });
   m.addTo(markLayer) }) }
 function snowCard(){ if(snowSel===null||!mode||mode==='ov') return ''; var s=null; snowList(A[mode]).forEach(function(x){ if(x.id===snowSel) s=x }); if(!s){ snowSel=null; return '' }
-  return '<div class="card snowc"><div class="step"><b>Snöupplag</b> · '+(s.own?'eget':'förslag')+'</div><div class="note">'+(s.own?'Din egen markering.':'Öppen yta intill stråket enligt kartdatan: inget hus, ingen väg, parkering eller lekplats. Kontrollera på plats att snön får ligga här.')+'</div><div class="row"><button class="btn" type="button" id="snowmove">'+(moveSnow?'Dra markören nu':'Flytta')+'</button><button class="btn warn" type="button" id="snowdel">Ta bort</button><button class="btn" type="button" id="snowclose">Stäng</button></div></div>' }
+  return '<div class="card snowc"><div class="step"><b>Snöupplag</b> · '+(s.own?'eget':(s.m?'enligt kartan':'förslag'))+'</div><div class="note">'+(s.own?'Din egen markering.':s.m?'Utmärkt som snöupplag på kundens karta.':'Öppen yta intill stråket enligt kartdatan: inget hus, ingen väg, parkering eller lekplats. Kontrollera på plats att snön får ligga här.')+'</div><div class="row"><button class="btn" type="button" id="snowmove">'+(moveSnow?'Dra markören nu':'Flytta')+'</button><button class="btn warn" type="button" id="snowdel">Ta bort</button><button class="btn" type="button" id="snowclose">Stäng</button></div></div>' }
 function setTitle(a,b){$('t1').textContent=a; $('t2').textContent=b}
 function gmaps(ll){return 'https://www.google.com/maps/dir/?api=1&destination='+ll[0]+'%2C'+ll[1]+'&travelmode=driving'}
 function gmapsAll(){var s=startLL(), sp=s[0]+'%2C'+s[1]; var w=order.map(function(id){var e=A[id].entry; return e[0]+'%2C'+e[1]}).join('%7C');
@@ -401,8 +402,9 @@ function render(){
       arrow=L.marker(e,{pane:'hl',interactive:false,keyboard:false,icon:L.divIcon({className:'arr',iconSize:[30,30],iconAnchor:[15,15],
         html:'<svg width="30" height="30" viewBox="-15 -15 30 30" style="transform:rotate('+brg.toFixed(0)+'deg)"><path d="M0 -13 L10 9 L0 4 L-10 9 Z" fill="'+C.accent+'" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>'})}).addTo(map);
     }
+    if(a.note) h+='<div class="note" style="color:var(--ink)"><b>Obs:</b> '+esc(a.note)+'</div>';
     var nh=0; (a.snow||[]).forEach(function(_,i){ if(st.snowHide[a.id+':'+i]) nh++ });
-    h+='<div class="row"><button class="btn" type="button" id="snowadd">＋ Eget snöupplag</button>'+(nh?'<button class="btn" type="button" id="snowreset">Återställ snöförslag</button>':'')+'</div><label class="chk"><input type="checkbox" id="snowon"'+(st.snowOn?' checked':'')+'> Visa förslag på snöupplag</label>';
+    h+='<div class="row"><button class="btn" type="button" id="snowadd">＋ Eget snöupplag</button>'+(nh?'<button class="btn" type="button" id="snowreset">Återställ snöupplag</button>':'')+'</div><label class="chk"><input type="checkbox" id="snowon"'+(st.snowOn?' checked':'')+'> Visa snöupplag</label>';
     var ns=sandSorted()[0]; if(ns&&sandSel===null) h+='<div class="row"><button class="btn" type="button" data-sand="'+ns.s.id+'">▲ Närmaste sand: '+esc(ns.s.name)+' · ca '+mtxt(ns.d)+'</button></div>';
     h+='<div class="row"><a class="btn" target="_blank" rel="noopener" href="'+gmaps(a.entry)+'">Kör hit ↗</a><button class="btn warn" type="button" id="reset">Nollställ området</button></div>';
     if(sel===null&&k<n&&k===0&&pr.d===0) h+='<div class="note">Blå linje visar nästa stråk och pilen körriktningen. Tryck på ett stråk för att bocka av det för hand.</div>';
