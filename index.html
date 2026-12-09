@@ -146,7 +146,7 @@ path.flow{stroke-dasharray:1 16;animation:flow .9s linear infinite}
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var KEY='snokarta.v1';
-var st={dim:false,pass:{},one:{},ptr:{},incl:{},start:null,img:true,sand:{},snowHide:{},snowPos:{},snowAdd:[],snowOn:true};
+var st={auto:true,dim:false,pass:{},one:{},ptr:{},incl:{},start:null,img:true,sand:{},snowHide:{},snowPos:{},snowAdd:[],snowOn:true};
 try{var raw=localStorage.getItem(KEY); if(raw){var o=JSON.parse(raw); for(var k in o) st[k]=o[k];}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
@@ -361,6 +361,13 @@ function openArea(id){
 }
 function ptrOf(a){var p=st.ptr[a.id]||0; return Math.max(0,Math.min(p,a.tour.length))}
 function stepPts(a,k){var s=a.tour[k]; if(!s) return null; if(s[0]==='j') return [s[1],s[2]]; var p=a.segs[s[0]].p; return s[1]?p.slice().reverse():p}
+function advanceStep(a,k,auto){
+  var s1=a.tour[k]; if(!s1) return;
+  if(s1[0]!=='j'){ var key=a.id+':'+s1[0]; st.pass[key]=Math.min(req(a,s1[0]),(st.pass[key]||0)+1) }
+  st.ptr[a.id]=k+1; stepH=null; save(); render(); focusStep(true);
+  if(auto){ try{ if(navigator.vibrate) navigator.vibrate(k+1>=a.tour.length?[120,80,120,80,240]:(s1[0]==='j'?60:140)) }catch(e){}
+    if(k+1>=a.tour.length) toast('Området är klart!'); else if(s1[0]!=='j') toast('Draget klart. Nästa steg visas.') }
+}
 function focusStep(pan){
   var a=A[mode]; if(!a) return; var p=stepPts(a,ptrOf(a)); if(!p||!pan||(follow&&lastFix)) return;
   var b=L.latLngBounds(p); if(!map.getBounds().pad(-0.12).contains(b)) map.panTo(b.getCenter(),{animate:true});
@@ -433,7 +440,7 @@ function render(){
       var s0=a.tour[k], txt;
       if(s0[0]==='j'){ txt='<b>Förflyttning</b> · '+mtxt(hav(s0[1],s0[2]))+' till nästa del, plogen uppe' }
       else { var cnt=0; for(var j=0;j<=k;j++) if(a.tour[j][0]===s0[0]) cnt++; txt='<b>'+(cnt===1?'Första draget':'Andra draget, andra sidan')+'</b> · '+mtxt(a.segs[s0[0]].l) }
-      h+='<div class="step">'+txt+'<div class="sum">Steg '+(k+1)+' av '+n+'</div></div>';
+      h+='<div class="step">'+txt+'<div class="sum">Steg '+(k+1)+' av '+n+((st.auto!==false&&watchId!==null)?' · <span id="autost">går vidare automatiskt</span>':'')+'</div></div>';
       h+='<div class="row"><button class="btn big" type="button" id="prev"'+(k===0?' disabled':'')+'>‹ Backa</button><button class="btn big go" type="button" id="next">Klar, nästa ›</button></div>';
       var sp=stepPts(a,k); hl.setLatLngs(sp); hlGlow.setLatLngs(sp); if(a.tour[k][0]!=='j') hlFlow.setLatLngs(sp); var np=stepPts(a,k+1); if(np) hlNext.setLatLngs(np);
       var e=sp[sp.length-1], q=sp[sp.length-2]; var brg=Math.atan2((e[1]-q[1])*Math.cos(e[0]*RAD),(e[0]-q[0]))/RAD;
@@ -443,14 +450,16 @@ function render(){
     if(a.note) h+='<div class="note" style="color:var(--ink)"><b>Obs:</b> '+esc(a.note)+'</div>';
     var nh=0; (a.snow||[]).forEach(function(_,i){ if(st.snowHide[a.id+':'+i]) nh++ });
     h+='<div class="row"><button class="btn" type="button" id="snowadd">＋ Eget snöupplag</button>'+(nh?'<button class="btn" type="button" id="snowreset">Återställ snöupplag</button>':'')+'</div><label class="chk"><input type="checkbox" id="snowon"'+(st.snowOn?' checked':'')+'> Visa snöupplag</label>';
+    h+='<label class="chk"><input type="checkbox" id="autoon"'+(st.auto!==false?' checked':'')+'> Gå vidare automatiskt när GPS:en ser att draget är kört</label>';
     h+=recHtml();
     var ns=sandSorted()[0]; if(ns&&sandSel===null) h+='<div class="row"><button class="btn" type="button" data-sand="'+ns.s.id+'">▲ Närmaste sand: '+esc(ns.s.name)+' · ca '+mtxt(ns.d)+'</button></div>';
     h+='<div class="row"><a class="btn" target="_blank" rel="noopener" href="'+gmaps(a.entry)+'">Kör hit ↗</a><button class="btn warn" type="button" id="reset">Nollställ området</button></div>';
     if(sel===null&&k<n&&k===0&&pr.d===0) h+='<div class="note">Blå linje visar nästa stråk och pilen körriktningen. Tryck på ett stråk för att bocka av det för hand.</div>';
     pin.innerHTML=h; bindSand(pin); bindRec();
+    var ao=$('autoon'); if(ao) ao.onchange=function(){ st.auto=ao.checked; stepH=null; save(); toast(ao.checked?'Appen går vidare själv när GPS är på.':'Du trycker Nästa själv.') };
     var b;
-    if((b=$('next'))) b.onclick=function(){ var s1=a.tour[k]; if(s1[0]!=='j'){var key=a.id+':'+s1[0]; st.pass[key]=Math.min(req(a,s1[0]),(st.pass[key]||0)+1)} st.ptr[a.id]=k+1; save(); render(); focusStep(true) };
-    if((b=$('prev'))) b.onclick=function(){ if(k<=0) return; var s1=a.tour[k-1]; if(s1[0]!=='j'){var key=a.id+':'+s1[0]; st.pass[key]=Math.max(0,(st.pass[key]||0)-1)} st.ptr[a.id]=k-1; save(); render(); focusStep(true) };
+    if((b=$('next'))) b.onclick=function(){ advanceStep(a,k,false) };
+    if((b=$('prev'))) b.onclick=function(){ if(k<=0) return; var s1=a.tour[k-1]; if(s1[0]!=='j'){var key=a.id+':'+s1[0]; st.pass[key]=Math.max(0,(st.pass[key]||0)-1)} st.ptr[a.id]=k-1; stepH=null; save(); render(); focusStep(true) };
     if((b=$('nextarea'))) b.onclick=function(){ openArea(order[order.indexOf(a.id)+1]) };
     if((b=$('toov'))) b.onclick=openOverview;
     if(sel!==null){ Array.prototype.forEach.call(pin.querySelectorAll('.seg3 button'),function(bt){bt.onclick=function(){st.pass[a.id+':'+sel]=+bt.getAttribute('data-v'); save(); render()}});
@@ -469,7 +478,7 @@ var wl=null; function wake(){ try{ if(navigator.wakeLock&&!wl) navigator.wakeLoc
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'&&trk.length) saveTrk(); if(document.visibilityState==='visible'&&mode&&mode!=='ov') wake() });
 
 // ---- GPS (works where the browser allows it; ticks off stretches as you drive them)
-var watchId=null, meMk=null, accC=null, hits={};
+var watchId=null, meMk=null, accC=null, hits={}, stepH=null;
 function toggleGps(){
   var b=$('gpsbtn');
   if(watchId!==null){ navigator.geolocation.clearWatch(watchId); watchId=null; b.setAttribute('aria-pressed','false'); setFollow(false); lastFix=null; if(rec){ rec=false; saveTrk(); b.setAttribute('data-rec','0'); render() } if(meMk){map.removeLayer(meMk); map.removeLayer(accC); meMk=null} return }
@@ -488,6 +497,19 @@ function onFix(lat,lon,acc){
   if(follow){ if(map.getZoom()<16.5) map.setView(ll,17); else map.panTo(ll,{animate:true,duration:0.6}) }
   if(mode==='ov'||!mode||acc>25) return;
   var a=A[mode], R=Math.max(7,Math.min(acc||8,12)), ch=false;
+  var k=ptrOf(a), s=a.tour[k], cur=null;
+  if(st.auto!==false&&s){
+    if(s[0]==='j'){ if(hav(ll,s[2])<=Math.max(12,R+4)){ advanceStep(a,k,true); return } }
+    else {
+      cur=s[0];
+      var sp=stepPts(a,k);
+      if(!stepH||stepH.id!==a.id||stepH.k!==k){ var sm0=[]; for(var u=0;u<sp.length-1;u++){ var dd=hav(sp[u],sp[u+1]), nn=Math.max(1,Math.round(dd/4)); for(var v=0;v<nn;v++) sm0.push([sp[u][0]+(sp[u+1][0]-sp[u][0])*v/nn, sp[u][1]+(sp[u+1][1]-sp[u][1])*v/nn]) } sm0.push(sp[sp.length-1]); stepH={id:a.id,k:k,sm:sm0,h:{},n:0} }
+      for(var j0=0;j0<stepH.sm.length;j0++){ if(!stepH.h[j0]&&hav(ll,stepH.sm[j0])<=R){ stepH.h[j0]=1; stepH.n++ } }
+      var atEnd=hav(ll,sp[sp.length-1])<=Math.max(10,R+2);
+      if(atEnd&&stepH.n>=Math.max(1,Math.ceil(0.6*stepH.sm.length))){ advanceStep(a,k,true); return }
+    }
+  }
+  if(st.auto!==false) return; // the planned order is followed step by step; other stretches are ticked by hand
   for(var i=0;i<a.segs.length;i++){
     var sm=samples(a,i), key=a.id+':'+i, h=hits[key]||(hits[key]={}), any=false;
     for(var j=0;j<sm.length;j++){ if(hav(ll,sm[j])<=R){ h[j]=1; any=true } }
@@ -497,7 +519,7 @@ function onFix(lat,lon,acc){
   }
   if(ch){ save(); render() }
 }
-window.__snokarta={trk:function(){return trk},gpx:gpx,follow:function(){return follow},full:function(){return full},sand:selectSand,fix:onFix,state:st,open:openArea,areas:function(){return D&&D.areas}};
+window.__snokarta={stepH:function(){return stepH},ptr:function(id){return ptrOf(A[id])},trk:function(){return trk},gpx:gpx,follow:function(){return follow},full:function(){return full},sand:selectSand,fix:onFix,state:st,open:openArea,areas:function(){return D&&D.areas}};
 })();
 </script>
 </body></html>
